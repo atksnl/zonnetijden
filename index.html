@@ -656,19 +656,19 @@
 
             function beaufortDescription(bft) {
                 const labels = [
-                    'Windstil',
-                    'Zwak',
-                    'Zwak',
-                    'Matig',
-                    'Matig',
-                    'Vrij krachtig',
-                    'Krachtig',
-                    'Hard',
-                    'Stormachtig',
-                    'Storm',
-                    'Zware storm',
-                    'Zeer zware storm',
-                    'Orkaan'
+                    'windstil',
+                    'zwak',
+                    'zwak',
+                    'matig',
+                    'matig',
+                    'vrij krachtig',
+                    'krachtig',
+                    'hard',
+                    'stormachtig',
+                    'storm',
+                    'zware storm',
+                    'zeer zware storm',
+                    'orkaan'
                 ];
                 return labels[bft] || '';
             }
@@ -698,11 +698,11 @@
 
             function getUvInfo(uv) {
                 const yellowCls = 'bg-amber-500/15 text-amber-400 border-amber-500/30';
-                if (uv < 3) return { label: 'Laag', advice: 'Geen bescherming nodig', cls: yellowCls };
-                if (uv < 6) return { label: 'Matig', advice: 'Smeer je in (SPF 30)', cls: yellowCls };
-                if (uv < 8) return { label: 'Hoog', advice: 'Zoek schaduw rond middag', cls: yellowCls };
-                if (uv < 11) return { label: 'Zeer hoog', advice: 'Blijf uit de felle zon', cls: yellowCls };
-                return { label: 'Extreem', advice: 'Vermijd directe zon', cls: yellowCls };
+                if (uv < 3) return { label: 'laag', advice: 'Geen bescherming nodig', cls: yellowCls };
+                if (uv < 6) return { label: 'matig', advice: 'Smeer je in (SPF 30)', cls: yellowCls };
+                if (uv < 8) return { label: 'hoog', advice: 'Zoek schaduw rond middag', cls: yellowCls };
+                if (uv < 11) return { label: 'zeer hoog', advice: 'Blijf uit de felle zon', cls: yellowCls };
+                return { label: 'extreem', advice: 'Vermijd directe zon', cls: yellowCls };
             }
 
             async function fetchWeatherAndUV(lat, lon) {

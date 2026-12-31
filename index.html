@@ -70,11 +70,12 @@
             animation: sun-set-horizon 2.2s ease-in both;
         }
 
-        /* 3. UV-rand gaat van stippellijn naar volledig gesloten lijn */
+        /* 3. UV-rand gaat zonder ronddraaien van een fijne stippellijn naar volledig gesloten */
         @keyframes uv-border-close {
-            0% { stroke-dasharray: 4 5; stroke-dashoffset: 36; }
-            70% { stroke-dasharray: 18 2; stroke-dashoffset: 8; }
-            100% { stroke-dasharray: 84 0; stroke-dashoffset: 0; }
+            0% { stroke-dasharray: 2 10; stroke-dashoffset: 0; }
+            50% { stroke-dasharray: 6 6; stroke-dashoffset: 0; }
+            85% { stroke-dasharray: 10 2; stroke-dashoffset: 0; }
+            100% { stroke-dasharray: 12 0; stroke-dashoffset: 0; }
         }
         .anim-uv-border {
             animation: uv-border-close 2.2s ease-out both;

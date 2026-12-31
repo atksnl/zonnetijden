@@ -42,11 +42,16 @@
     <main class="w-full max-w-4xl mx-auto flex flex-col gap-3 px-3 pt-3 pb-6 flex-1">
 
         <!-- Header -->
-        <header class="flex items-center justify-between">
+        <header class="flex items-center justify-between gap-2">
             <h1 class="text-2xl font-bold tracking-tight text-white">Historie</h1>
-            <a href="index.html" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-amber-400 hover:text-amber-300 text-xs font-semibold transition-colors">
-                ← Terug
-            </a>
+            <div class="flex items-center gap-2">
+                <button id="clearHistoryBtn" type="button" class="px-3 py-1.5 rounded-xl bg-rose-950/70 hover:bg-rose-900/70 border border-rose-500/40 text-rose-200 text-xs font-semibold transition-colors active:scale-95">
+                    Wis historie
+                </button>
+                <a href="index.html" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-amber-400 hover:text-amber-300 text-xs font-semibold transition-colors">
+                    ← Terug
+                </a>
+            </div>
         </header>
 
         <!-- Grid container -->
@@ -92,7 +97,8 @@
                 const yyyy = d.getFullYear();
                 const hh = String(d.getHours()).padStart(2, '0');
                 const min = String(d.getMinutes()).padStart(2, '0');
-                return dd + '-' + mm + '-' + yyyy + ' ' + hh + ':' + min;
+                const ss = String(d.getSeconds()).padStart(2, '0');
+                return dd + '-' + mm + '-' + yyyy + ' ' + hh + ':' + min + ':' + ss;
             }
 
             function renderHistory() {
@@ -161,7 +167,20 @@
                 });
             }
 
-            window.addEventListener('DOMContentLoaded', renderHistory);
+            window.addEventListener('DOMContentLoaded', function () {
+                renderHistory();
+                const clearBtn = document.getElementById('clearHistoryBtn');
+                if (clearBtn) {
+                    clearBtn.addEventListener('click', function () {
+                        if (confirm('Weet je zeker dat je de volledige historie wilt verwijderen?')) {
+                            try {
+                                localStorage.removeItem(HISTORY_KEY);
+                            } catch (e) {}
+                            renderHistory();
+                        }
+                    });
+                }
+            });
         })();
     </script>
 </body>

@@ -618,7 +618,7 @@
             // =====================================================================
             // COÖRDINATIE, FOUTMELDINGEN & GEOLOCATIE
             // =====================================================================
-            async function applyCoordinatesAndLoad(lat, lon, save) {
+            async function applyCoordinatesAndLoad(lat, lon, save, shouldLog = true) {
                 state.lat = lat;
                 state.lon = lon;
                 if (save) saveCoordsToStorage(lat, lon);
@@ -630,16 +630,18 @@
                     fetchSeaTemperature(lat, lon)
                 ]);
 
-                const now = new Date();
-                saveHistoryEntry({
-                    timestamp: now.toISOString(),
-                    locatie: locName,
-                    zonOp: sun.sunrise,
-                    zonOnder: sun.sunset,
-                    wind: weather.wind,
-                    zonkracht: weather.uv,
-                    zeewater: seaTemp
-                });
+                if (shouldLog) {
+                    const now = new Date();
+                    saveHistoryEntry({
+                        timestamp: now.toISOString(),
+                        locatie: locName,
+                        zonOp: sun.sunrise,
+                        zonOnder: sun.sunset,
+                        wind: weather.wind,
+                        zonkracht: weather.uv,
+                        zeewater: seaTemp
+                    });
+                }
             }
 
             function showLocationError(message) {
@@ -807,9 +809,9 @@
 
                 const saved = loadCoordsFromStorage();
                 if (saved) {
-                    applyCoordinatesAndLoad(saved.lat, saved.lon, false);
+                    applyCoordinatesAndLoad(saved.lat, saved.lon, false, false);
                 } else {
-                    applyCoordinatesAndLoad(DEFAULT_LAT, DEFAULT_LON, false);
+                    applyCoordinatesAndLoad(DEFAULT_LAT, DEFAULT_LON, false, false);
                 }
 
                 requestLocation(false);

@@ -55,9 +55,9 @@
                 <button id="clearHistoryBtn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-500 active:bg-amber-400 shadow-sm text-slate-950 text-xs font-semibold transition-colors active:scale-95">
                     Wis historie
                 </button>
-                <a href="index.html" class="px-3 py-1.5 rounded-xl bg-amber-500 active:bg-amber-400 shadow-sm text-slate-950 text-xs font-semibold transition-colors active:scale-95">
+                <button id="backBtn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-500 active:bg-amber-400 shadow-sm text-slate-950 text-xs font-semibold transition-colors active:scale-95">
                     ← Terug
-                </a>
+                </button>
             </div>
         </header>
 
@@ -194,6 +194,17 @@
 
             window.addEventListener('DOMContentLoaded', function () {
                 renderHistory();
+
+                const backBtn = document.getElementById('backBtn');
+                if (backBtn) {
+                    backBtn.addEventListener('click', function () {
+                        if (window.history.length > 1) {
+                            window.history.back();
+                        } else {
+                            window.location.href = 'index.html';
+                        }
+                    });
+                }
 
                 const clearBtn = document.getElementById('clearHistoryBtn');
                 const modal = document.getElementById('confirmModal');

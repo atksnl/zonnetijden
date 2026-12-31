@@ -279,7 +279,8 @@
             const state = {
                 lat: DEFAULT_LAT,
                 lon: DEFAULT_LON,
-                selectedDate: new Date()
+                selectedDate: new Date(),
+                timezone: null
             };
 
             function $(id) {
@@ -361,10 +362,21 @@
             function updateClock() {
                 try {
                     const now = new Date();
-                    const hh = String(now.getHours()).padStart(2, '0');
-                    const mm = String(now.getMinutes()).padStart(2, '0');
-                    const ss = String(now.getSeconds()).padStart(2, '0');
-                    setText('currentTimeDisplay', hh + ':' + mm + ':' + ss);
+                    if (state.timezone) {
+                        const timeStr = new Intl.DateTimeFormat('nl-NL', {
+                            timeZone: state.timezone,
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            second: '2-digit',
+                            hour12: false
+                        }).format(now);
+                        setText('currentTimeDisplay', timeStr);
+                    } else {
+                        const hh = String(now.getHours()).padStart(2, '0');
+                        const mm = String(now.getMinutes()).padStart(2, '0');
+                        const ss = String(now.getSeconds()).padStart(2, '0');
+                        setText('currentTimeDisplay', hh + ':' + mm + ':' + ss);
+                    }
                 } catch (err) {
                     console.warn('Klokfout:', err.message);
                 }
@@ -551,11 +563,15 @@
                 try {
                     const url = 'https://api.open-meteo.com/v1/forecast?latitude=' +
                         encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lon) +
-                        '&current=wind_speed_10m,wind_direction_10m,uv_index&wind_speed_unit=kmh';
+                        '&current=wind_speed_10m,wind_direction_10m,uv_index&wind_speed_unit=kmh&timezone=auto';
                     const response = await fetchWithTimeout(url, {}, 8000);
                     if (!response.ok) throw new Error('HTTP ' + response.status);
 
                     const data = await response.json();
+                    if (data && data.timezone) {
+                        state.timezone = data.timezone;
+                        updateClock();
+                    }
                     const cur = data && data.current ? data.current : {};
 
                     if (typeof cur.wind_speed_10m === 'number') {

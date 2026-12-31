@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="nl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#020617">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Zonnetijden">
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Zonnetijden%22%2C%22short_name%22%3A%22Zonnetijden%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23020617%22%2C%22theme_color%22%3A%22%23020617%22%7D">
+    <title>Zonnetijden</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            background-color: #020617;
+            color: #f8fafc;
+        }
+        body {
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        ::-webkit-scrollbar {
+            width: 0px;
+            background: transparent;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+    <!-- Buitenste container -->
+    <main class="w-full max-w-md mx-auto flex flex-col gap-2.5 px-3 pt-3 pb-4">
+
+        <!-- 1. Header -->
+        <header class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <h1 class="text-3xl font-bold leading-none tracking-tight text-white">Zonnetijden</h1>
+                <svg viewBox="0 0 32 32" class="w-8 h-8 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <g stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round">
+                        <line x1="16" y1="2.5" x2="16" y2="5.5" />
+                        <line x1="16" y1="2.5" x2="16" y2="5.5" transform="rotate(30 16 16)" />
+                        <line x1="16" y1="2.5" x2="16" y2="5.5" transform="rotate(60 16 16)" />
+                        <line x1="16" y1="2.5" x2="16" y2="5.5" transform="rotate(90 16 16)" />
+                        <line x1="16" y1="2.5" x2="16" y2="5.5" transform="rotate(120 16 16)" />
+                        <line x1="16" y1="2.5" x2="16" y2="5.5" transform="rotate(150 16 16)" />
+                        <line x1="16" y1="2.5" x2="16" y2="5.5" transform="rotate(180 16 16)" />
+                        <line x1="16" y1="2.5" x2="16" y2="5.5" transform="rotate(210 16 16)" />
+                        <line x1="16" y1="2.5" x2="16" y2="5.5" transform="rotate(240 16 16)" />
+                        <line x1="16" y1="2.5" x2="16" y2="5.5" transform="rotate(270 16 16)" />
+                        <line x1="16" y1="2.5" x2="16" y2="5.5" transform="rotate(300 16 16)" />
+                        <line x1="16" y1="2.5" x2="16" y2="5.5" transform="rotate(330 16 16)" />
+                    </g>
+                    <circle cx="16" cy="16" r="8.2" fill="#fbbf24" />
+                    <circle cx="13" cy="14.5" r="1.2" fill="#020617" />
+                    <path d="M17.8 14.5 Q19.2 13 20.6 14.5" stroke="#020617" stroke-width="1.6" stroke-linecap="round" />
+                    <path d="M12.8 18.2 Q16 21 19.2 18.2" stroke="#020617" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <!-- Knop voor handmatige coördinaten -->
+                <button id="editCoordsBtn" type="button" title="Handmatige coördinaten" aria-label="Handmatige coördinaten" class="w-9 h-9 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 flex items-center justify-center text-slate-300 hover:text-amber-400 transition-colors active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                </button>
+                <!-- Ververs knop -->
+                <button id="refreshBtn" type="button" title="Verversen" aria-label="Verversen" class="w-9 h-9 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 flex items-center justify-center text-slate-300 hover:text-amber-400 transition-colors active:scale-95">
+                    <svg id="refreshIcon" class="w-4 h-4 transition-transform duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- 2. Foutmelding-balk (alleen zichtbaar als GPS geweigerd wordt of faalt) -->
+        <div id="locationAlert" class="hidden rounded-2xl bg-rose-950/70 border border-rose-500/40 p-3 text-xs text-rose-100">
+            <div class="flex items-start gap-2.5">
+                <svg class="w-4 h-4 text-rose-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+                <div class="flex-1 min-w-0">
+                    <p id="locationAlertText" class="font-medium text-rose-100">Locatietoegang is geweigerd.</p>
+                    <button id="alertManualBtn" type="button" class="mt-1 font-semibold text-amber-400 hover:text-amber-300 underline underline-offset-2">
+                        Handmatige coördinaten invoeren
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal / paneel voor handmatige coördinaten -->
+        <div id="manualInputPanel" class="hidden bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0">
+            <div class="flex items-center justify-between mb-2.5">
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-200">Handmatige coördinaten</h2>
+                <button id="closeManualBtn" type="button" aria-label="Sluiten" class="text-slate-400 hover:text-white p-1">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <form id="manualCoordsForm" class="grid grid-cols-2 gap-2.5">
+                <div>
+                    <label for="manualLat" class="block text-[11px] font-medium text-slate-300 mb-1">Breedtegraad (Lat)</label>
+                    <input id="manualLat" type="number" step="any" min="-90" max="90" required placeholder="bijv. 52.3676" class="w-full rounded-xl bg-slate-900 border border-slate-600 px-3 py-1.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label for="manualLon" class="block text-[11px] font-medium text-slate-300 mb-1">Lengtegraad (Lon)</label>
+                    <input id="manualLon" type="number" step="any" min="-180" max="180" required placeholder="bijv. 4.9041" class="w-full rounded-xl bg-slate-900 border border-slate-600 px-3 py-1.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                </div>
+                <div class="col-span-2 flex items-center justify-between pt-1">
+                    <div class="flex gap-3 text-[11px]">
+                        <button id="presetAmsBtn" type="button" class="text-slate-300 hover:text-amber-400 transition-colors">Amsterdam</button>
+                        <button id="presetTenBtn" type="button" class="text-slate-300 hover:text-amber-400 transition-colors">Tenerife</button>
+                    </div>
+                    <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold transition-colors active:scale-95">
+                        Toepassen
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 3. Gecombineerd bovenste blok (1 volle breedte kaart) -->
+        <section class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col gap-2.5">
+            <!-- Regel 1: Plaatsnaam & land + subtiel geel klok-icoontje -->
+            <div class="flex items-center justify-between gap-2">
+                <span id="locationNameDisplay" class="text-[11px] font-semibold uppercase tracking-wider text-slate-300 truncate">LOCATIE BEPALEN...</span>
+                <div class="w-6 h-6 rounded-lg bg-slate-700/80 border border-slate-600/60 flex items-center justify-center shrink-0">
+                    <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Regel 2: Actuele live tijd -->
+            <div id="currentTimeDisplay" class="text-3xl font-bold tabular-nums tracking-tight text-white leading-none">--:--:--</div>
+
+            <!-- Regel 3: Compacte datumselector -->
+            <div class="flex items-center justify-between gap-1 bg-slate-900/70 border border-slate-600/60 rounded-xl p-1">
+                <button id="prevDayBtn" type="button" aria-label="Vorige dag" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700 transition-colors active:scale-95 shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                </button>
+
+                <div class="flex items-center justify-center gap-2 flex-1 min-w-0">
+                    <label for="datePicker" class="relative flex items-center justify-center gap-1.5 cursor-pointer py-0.5">
+                        <span id="dateDisplayText" class="text-sm font-semibold text-slate-100 tabular-nums whitespace-nowrap">-- --</span>
+                        <input id="datePicker" type="date" aria-label="Kies een datum" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                    </label>
+                    <button id="todayBtn" type="button" class="hidden px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[9px] font-semibold uppercase tracking-wider hover:bg-amber-500/30 transition-colors shrink-0">
+                        Vandaag
+                    </button>
+                </div>
+
+                <button id="nextDayBtn" type="button" aria-label="Volgende dag" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700 transition-colors active:scale-95 shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- 4. Rij met 2 kolommen: ZON OP & ZON ONDER -->
+        <section class="grid grid-cols-2 gap-2.5">
+            <!-- Linker kaart: ZON OP -->
+            <div class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">ZON OP</span>
+                    <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <div id="sunriseTime" class="text-3xl font-bold tracking-tight text-white tabular-nums">--:--</div>
+                    <div id="sunriseSub" class="text-[11px] font-medium text-amber-300/90 mt-1 truncate">Licht: --:--</div>
+                </div>
+            </div>
+
+            <!-- Rechter kaart: ZON ONDER -->
+            <div class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">ZON ONDER</span>
+                    <div class="w-8 h-8 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4 text-indigo-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <div id="sunsetTime" class="text-3xl font-bold tracking-tight text-white tabular-nums">--:--</div>
+                    <div id="sunsetSub" class="text-[11px] font-medium text-indigo-300/90 mt-1 truncate">Donker: --:--</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Rij met 2 kolommen: WIND & UV-INDEX -->
+        <section class="grid grid-cols-2 gap-2.5">
+            <!-- Linker kaart: WIND -->
+            <div class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">WIND</span>
+                    <div class="w-8 h-8 rounded-full bg-sky-500/15 border border-sky-500/30 flex items-center justify-center shrink-0" title="Windrichting">
+                        <svg id="windArrow" class="w-4 h-4 text-sky-300 transition-transform duration-700" style="transform: rotate(0deg);" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <div id="windMain" class="text-2xl font-bold tracking-tight text-white tabular-nums">-- --</div>
+                    <div id="windSub" class="text-[11px] font-medium text-sky-300/90 mt-1 truncate">-- km/u</div>
+                </div>
+            </div>
+
+            <!-- Rechter kaart: ZONKRACHT -->
+            <div class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">ZONKRACHT</span>
+                    <span id="uvBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-700 text-slate-200 border border-slate-500 shrink-0">--</span>
+                </div>
+                <div>
+                    <div id="uvValue" class="text-2xl font-bold tracking-tight text-white tabular-nums">UV --</div>
+                    <div id="uvAdvice" class="text-[11px] font-medium text-slate-300 mt-1 truncate">Laden...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Onderste blok: ZEEWATER (1 volle breedte kaart) -->
+        <section class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-cyan-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 15c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 3-1 3-1M3 19c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 3-1 3-1"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v6m0 0a2 2 0 100 4 2 2 0 000-4z"></path>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <span class="block text-xs font-medium text-slate-300 uppercase tracking-wider truncate">ZEEWATER</span>
+                    <div id="seaTempSub" class="text-[11px] font-medium text-cyan-300/90 truncate">Laden...</div>
+                </div>
+            </div>
+            <div id="seaTempDisplay" class="text-2xl font-bold tracking-tight text-white tabular-nums shrink-0">-- °C</div>
+        </section>
+
+    </main>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const DEFAULT_LAT = 52.3676;
+            const DEFAULT_LON = 4.9041;
+            const STORAGE_KEY = 'zonnetijden_last_coords_v1';
+            const DAY_CODES = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
+
+            const state = {
+                lat: DEFAULT_LAT,
+                lon: DEFAULT_LON,
+                selectedDate: new Date()
+            };
+
+            function $(id) {
+                return document.getElementById(id);
+            }
+
+            function setText(id, value) {
+                const el = $(id);
+                if (el) el.textContent = value;
+            }
+
+            async function fetchWithTimeout(url, options, timeoutMs) {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), timeoutMs || 8000);
+                try {
+                    return await fetch(url, Object.assign({}, options || {}, { signal: controller.signal }));
+                } finally {
+                    clearTimeout(timer);
+                }
+            }
+
+            function saveCoordsToStorage(lat, lon) {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify({ lat: lat, lon: lon }));
+                } catch (e) {
+                    // localStorage niet beschikbaar
+                }
+            }
+
+            function loadCoordsFromStorage() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return null;
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed.lat === 'number' && typeof parsed.lon === 'number') {
+                        return parsed;
+                    }
+                } catch (e) {
+                    return null;
+                }
+                return null;
+            }
+
+            // =====================================================================
+            // LIVE KLOK & DATUMSELECTOR
+            // =====================================================================
+            function updateClock() {
+                try {
+                    const now = new Date();
+                    const hh = String(now.getHours()).padStart(2, '0');
+                    const mm = String(now.getMinutes()).padStart(2, '0');
+                    const ss = String(now.getSeconds()).padStart(2, '0');
+                    setText('currentTimeDisplay', hh + ':' + mm + ':' + ss);
+                } catch (err) {
+                    console.warn('Klokfout:', err.message);
+                }
+            }
+
+            function syncDatePickerUI() {
+                try {
+                    const y = state.selectedDate.getFullYear();
+                    const m = String(state.selectedDate.getMonth() + 1).padStart(2, '0');
+                    const d = String(state.selectedDate.getDate()).padStart(2, '0');
+                    const dayCode = DAY_CODES[state.selectedDate.getDay()];
+
+                    const picker = $('datePicker');
+                    if (picker) picker.value = y + '-' + m + '-' + d;
+
+                    setText('dateDisplayText', dayCode + ' ' + d + '-' + m + '-' + y);
+
+                    const today = new Date();
+                    const isToday = y === today.getFullYear() &&
+                        state.selectedDate.getMonth() === today.getMonth() &&
+                        state.selectedDate.getDate() === today.getDate();
+
+                    const todayBtn = $('todayBtn');
+                    if (todayBtn) todayBtn.classList.toggle('hidden', isToday);
+                } catch (err) {
+                    console.warn('Datumselector fout:', err.message);
+                }
+            }
+
+            // =====================================================================
+            // NOAA-ALGORITME VOOR ZONNETIJDEN & SCHEMERING (CIVIL TWILIGHT)
+            // =====================================================================
+            function toRadians(deg) { return (deg * Math.PI) / 180; }
+            function toDegrees(rad) { return (rad * 180) / Math.PI; }
+
+            function formatTime(dateObj) {
+                if (!dateObj || Number.isNaN(dateObj.getTime())) return '--:--';
+                const h = String(dateObj.getHours()).padStart(2, '0');
+                const m = String(dateObj.getMinutes()).padStart(2, '0');
+                return h + ':' + m;
+            }
+
+            function calculateSunEventUTC(date, lat, lon, zenith, isSunrise) {
+                const year = date.getUTCFullYear();
+                const month = date.getUTCMonth() + 1;
+                const day = date.getUTCDate();
+
+                const N1 = Math.floor((275 * month) / 9);
+                const N2 = Math.floor((month + 9) / 12);
+                const N3 = 1 + Math.floor((year - 4 * Math.floor(year / 4) + 2) / 3);
+                const N = N1 - N2 * N3 + day - 30;
+
+                const lngHour = lon / 15;
+                const t = isSunrise ? N + (6 - lngHour) / 24 : N + (18 - lngHour) / 24;
+
+                const M = 0.9856 * t - 3.289;
+                let L = M + 1.916 * Math.sin(toRadians(M)) + 0.02 * Math.sin(toRadians(2 * M)) + 282.634;
+                L = ((L % 360) + 360) % 360;
+
+                let RA = toDegrees(Math.atan(0.91764 * Math.tan(toRadians(L))));
+                RA = ((RA % 360) + 360) % 360;
+
+                const Lquadrant = Math.floor(L / 90) * 90;
+                const RAquadrant = Math.floor(RA / 90) * 90;
+                RA = (RA + (Lquadrant - RAquadrant)) / 15;
+
+                const sinDec = 0.39782 * Math.sin(toRadians(L));
+                const cosDec = Math.cos(Math.asin(sinDec));
+
+                const cosH = (Math.cos(toRadians(zenith)) - sinDec * Math.sin(toRadians(lat))) / (cosDec * Math.cos(toRadians(lat)));
+                if (cosH > 1 || cosH < -1) return null;
+
+                let H = isSunrise ? 360 - toDegrees(Math.acos(cosH)) : toDegrees(Math.acos(cosH));
+                H = H / 15;
+
+                const T = H + RA - 0.06571 * t - 6.622;
+                let UT = T - lngHour;
+                UT = ((UT % 24) + 24) % 24;
+
+                const hours = Math.floor(UT);
+                const minutes = Math.floor((UT - hours) * 60);
+                const seconds = Math.floor(((UT - hours) * 60 - minutes) * 60);
+
+                return new Date(Date.UTC(year, month - 1, day, hours, minutes, seconds));
+            }
+
+            function updateSunUI() {
+                try {
+                    const baseDate = new Date(Date.UTC(
+                        state.selectedDate.getFullYear(),
+                        state.selectedDate.getMonth(),
+                        state.selectedDate.getDate()
+                    ));
+
+                    const sunrise = calculateSunEventUTC(baseDate, state.lat, state.lon, 90.833, true);
+                    const sunset = calculateSunEventUTC(baseDate, state.lat, state.lon, 90.833, false);
+                    const dawn = calculateSunEventUTC(baseDate, state.lat, state.lon, 96, true);
+                    const dusk = calculateSunEventUTC(baseDate, state.lat, state.lon, 96, false);
+
+                    setText('sunriseTime', formatTime(sunrise));
+                    setText('sunriseSub', 'Licht: ' + formatTime(dawn));
+                    setText('sunsetTime', formatTime(sunset));
+                    setText('sunsetSub', 'Donker: ' + formatTime(dusk));
+                } catch (err) {
+                    console.warn('NOAA fout:', err.message);
+                    setText('sunriseTime', '--:--');
+                    setText('sunsetTime', '--:--');
+                }
+            }
+
+            // =====================================================================
+            // 1. OPENSTREETMAP NOMINATIM (REVERSE GEOCODING)
+            // =====================================================================
+            async function fetchLocationName(lat, lon) {
+                try {
+                    const url = 'https://nominatim.openstreetmap.org/reverse?format=json&lat=' +
+                        encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lon) + '&zoom=10&accept-language=nl';
+                    const response = await fetchWithTimeout(url, { headers: { 'Accept': 'application/json' } }, 8000);
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+
+                    const data = await response.json();
+                    const addr = data && data.address ? data.address : {};
+                    const city = addr.city || addr.town || addr.village || addr.municipality || addr.county || '';
+                    const country = addr.country || '';
+
+                    if (city && country) {
+                        setText('locationNameDisplay', city + ', ' + country);
+                    } else if (city || country) {
+                        setText('locationNameDisplay', city || country);
+                    } else {
+                        setText('locationNameDisplay', lat.toFixed(2) + '°, ' + lon.toFixed(2) + '°');
+                    }
+                } catch (err) {
+                    console.warn('Nominatim fout:', err.message);
+                    setText('locationNameDisplay', lat.toFixed(2) + '°, ' + lon.toFixed(2) + '°');
+                }
+            }
+
+            // =====================================================================
+            // 2. OPEN-METEO WEATHER API (WIND & UV-INDEX)
+            // =====================================================================
+            function kmhToBeaufort(kmh) {
+                if (kmh < 1) return 0;
+                if (kmh <= 5) return 1;
+                if (kmh <= 11) return 2;
+                if (kmh <= 19) return 3;
+                if (kmh <= 28) return 4;
+                if (kmh <= 38) return 5;
+                if (kmh <= 49) return 6;
+                if (kmh <= 61) return 7;
+                if (kmh <= 74) return 8;
+                if (kmh <= 88) return 9;
+                if (kmh <= 102) return 10;
+                if (kmh <= 117) return 11;
+                return 12;
+            }
+
+            function degreesToCompass(deg) {
+                const dirs = ['N', 'NO', 'O', 'ZO', 'Z', 'ZW', 'W', 'NW'];
+                return dirs[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+            }
+
+            function getUvInfo(uv) {
+                if (uv < 3) return { label: 'Laag', advice: 'Geen bescherming nodig', cls: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' };
+                if (uv < 6) return { label: 'Matig', advice: 'Smeer je in (SPF 30)', cls: 'bg-yellow-500/15 text-yellow-400 border-yellow-500/30' };
+                if (uv < 8) return { label: 'Hoog', advice: 'Zoek schaduw rond middag', cls: 'bg-orange-500/15 text-orange-400 border-orange-500/30' };
+                if (uv < 11) return { label: 'Zeer hoog', advice: 'Blijf uit de felle zon', cls: 'bg-rose-500/15 text-rose-400 border-rose-500/30' };
+                return { label: 'Extreem', advice: 'Vermijd directe zon', cls: 'bg-purple-500/15 text-purple-400 border-purple-500/30' };
+            }
+
+            async function fetchWeatherAndUV(lat, lon) {
+                try {
+                    const url = 'https://api.open-meteo.com/v1/forecast?latitude=' +
+                        encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lon) +
+                        '&current=wind_speed_10m,wind_direction_10m,uv_index&wind_speed_unit=kmh';
+                    const response = await fetchWithTimeout(url, {}, 8000);
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+
+                    const data = await response.json();
+                    const cur = data && data.current ? data.current : {};
+
+                    if (typeof cur.wind_speed_10m === 'number') {
+                        const spd = Math.round(cur.wind_speed_10m);
+                        const deg = typeof cur.wind_direction_10m === 'number' ? Math.round(cur.wind_direction_10m) : 0;
+                        const bft = kmhToBeaufort(cur.wind_speed_10m);
+                        const dir = degreesToCompass(deg);
+
+                        setText('windMain', dir + ' ' + bft);
+                        setText('windSub', spd + ' km/u');
+
+                        const arrow = $('windArrow');
+                        if (arrow) arrow.style.transform = 'rotate(' + ((deg + 180) % 360) + 'deg)';
+                    }
+
+                    if (typeof cur.uv_index === 'number') {
+                        const uv = cur.uv_index;
+                        const info = getUvInfo(uv);
+                        setText('uvValue', 'UV ' + uv.toFixed(1));
+                        setText('uvAdvice', info.advice);
+
+                        const badge = $('uvBadge');
+                        if (badge) {
+                            badge.textContent = info.label;
+                            badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 ' + info.cls;
+                        }
+                    }
+                } catch (err) {
+                    console.warn('Open-Meteo Weather fout:', err.message);
+                    setText('windMain', '-- --');
+                    setText('windSub', '-- km/u');
+                    setText('uvValue', 'UV --');
+                    setText('uvAdvice', err.name === 'AbortError' ? 'Time-out' : 'Niet beschikbaar');
+                }
+            }
+
+            // =====================================================================
+            // 3. OPEN-METEO MARINE API (ZEEWATERTEMPERATUUR)
+            // =====================================================================
+            async function fetchSeaTemperature(lat, lon) {
+                try {
+                    const url = 'https://marine-api.open-meteo.com/v1/marine?latitude=' +
+                        encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lon) +
+                        '&current=sea_surface_temperature';
+                    const response = await fetchWithTimeout(url, {}, 8000);
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+
+                    const data = await response.json();
+                    const temp = data && data.current && typeof data.current.sea_surface_temperature === 'number'
+                        ? data.current.sea_surface_temperature
+                        : null;
+
+                    if (temp !== null && !Number.isNaN(temp)) {
+                        setText('seaTempDisplay', temp.toFixed(1).replace('.', ',') + ' °C');
+                        setText('seaTempSub', 'Actueel');
+                    } else {
+                        setText('seaTempDisplay', '-- °C');
+                        setText('seaTempSub', 'Niet beschikbaar');
+                    }
+                } catch (err) {
+                    console.warn('Open-Meteo Marine fout:', err.message);
+                    setText('seaTempDisplay', '-- °C');
+                    setText('seaTempSub', 'Niet beschikbaar');
+                }
+            }
+
+            // =====================================================================
+            // COÖRDINATIE, FOUTMELDINGEN & GEOLOCATIE
+            // =====================================================================
+            function applyCoordinatesAndLoad(lat, lon, save) {
+                state.lat = lat;
+                state.lon = lon;
+                if (save) saveCoordsToStorage(lat, lon);
+
+                updateSunUI();
+                fetchLocationName(lat, lon);
+                fetchWeatherAndUV(lat, lon);
+                fetchSeaTemperature(lat, lon);
+            }
+
+            function showLocationError(message) {
+                setText('locationAlertText', message);
+                const el = $('locationAlert');
+                if (el) el.classList.remove('hidden');
+            }
+
+            function hideLocationError() {
+                const el = $('locationAlert');
+                if (el) el.classList.add('hidden');
+            }
+
+            function toggleManualInput() {
+                const panel = $('manualInputPanel');
+                if (!panel) return;
+                panel.classList.toggle('hidden');
+                if (!panel.classList.contains('hidden')) {
+                    const latIn = $('manualLat');
+                    const lonIn = $('manualLon');
+                    if (latIn) latIn.value = state.lat.toFixed(4);
+                    if (lonIn) lonIn.value = state.lon.toFixed(4);
+                }
+            }
+
+            function requestLocation(isManualRefresh) {
+                const refreshIcon = $('refreshIcon');
+                if (isManualRefresh && refreshIcon) refreshIcon.classList.add('animate-spin');
+
+                if (!navigator.geolocation) {
+                    showLocationError('Uw browser ondersteunt geen GPS-locatiebepaling.');
+                    if (isManualRefresh) {
+                        fetchLocationName(state.lat, state.lon);
+                        fetchWeatherAndUV(state.lat, state.lon);
+                        fetchSeaTemperature(state.lat, state.lon);
+                    }
+                    if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+                    return;
+                }
+
+                try {
+                    navigator.geolocation.getCurrentPosition(
+                        function (position) {
+                            if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+                            hideLocationError();
+                            applyCoordinatesAndLoad(position.coords.latitude, position.coords.longitude, true);
+                        },
+                        function (error) {
+                            if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+                            let msg = 'Kon uw huidige locatie niet ophalen.';
+                            if (error.code === error.PERMISSION_DENIED) {
+                                msg = 'Locatietoegang is geweigerd.';
+                            } else if (error.code === error.POSITION_UNAVAILABLE) {
+                                msg = 'Locatiegegevens zijn momenteel niet beschikbaar.';
+                            } else if (error.code === error.TIMEOUT) {
+                                msg = 'Het ophalen van de GPS-locatie duurde te lang.';
+                            }
+                            showLocationError(msg);
+                            if (isManualRefresh) {
+                                fetchLocationName(state.lat, state.lon);
+                                fetchWeatherAndUV(state.lat, state.lon);
+                                fetchSeaTemperature(state.lat, state.lon);
+                            }
+                        },
+                        { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+                    );
+                } catch (err) {
+                    if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+                    showLocationError('Kon geen GPS-aanvraag starten.');
+                }
+            }
+
+            // =====================================================================
+            // INITIALISATIE
+            // =====================================================================
+            window.addEventListener('DOMContentLoaded', function () {
+                updateClock();
+                setInterval(updateClock, 1000);
+                syncDatePickerUI();
+
+                const refreshBtn = $('refreshBtn');
+                if (refreshBtn) refreshBtn.addEventListener('click', function () { requestLocation(true); });
+
+                const editCoordsBtn = $('editCoordsBtn');
+                if (editCoordsBtn) editCoordsBtn.addEventListener('click', toggleManualInput);
+
+                const alertManualBtn = $('alertManualBtn');
+                if (alertManualBtn) alertManualBtn.addEventListener('click', toggleManualInput);
+
+                const closeManualBtn = $('closeManualBtn');
+                if (closeManualBtn) closeManualBtn.addEventListener('click', toggleManualInput);
+
+                const presetAmsBtn = $('presetAmsBtn');
+                if (presetAmsBtn) {
+                    presetAmsBtn.addEventListener('click', function () {
+                        const latIn = $('manualLat');
+                        const lonIn = $('manualLon');
+                        if (latIn) latIn.value = '52.3676';
+                        if (lonIn) lonIn.value = '4.9041';
+                    });
+                }
+
+                const presetTenBtn = $('presetTenBtn');
+                if (presetTenBtn) {
+                    presetTenBtn.addEventListener('click', function () {
+                        const latIn = $('manualLat');
+                        const lonIn = $('manualLon');
+                        if (latIn) latIn.value = '28.2950';
+                        if (lonIn) lonIn.value = '-16.8150';
+                    });
+                }
+
+                const manualCoordsForm = $('manualCoordsForm');
+                if (manualCoordsForm) {
+                    manualCoordsForm.addEventListener('submit', function (e) {
+                        e.preventDefault();
+                        const latIn = $('manualLat');
+                        const lonIn = $('manualLon');
+                        const lat = latIn ? parseFloat(latIn.value) : NaN;
+                        const lon = lonIn ? parseFloat(lonIn.value) : NaN;
+                        if (!Number.isNaN(lat) && !Number.isNaN(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180) {
+                            hideLocationError();
+                            const panel = $('manualInputPanel');
+                            if (panel) panel.classList.add('hidden');
+                            applyCoordinatesAndLoad(lat, lon, true);
+                        }
+                    });
+                }
+
+                const prevDayBtn = $('prevDayBtn');
+                if (prevDayBtn) {
+                    prevDayBtn.addEventListener('click', function () {
+                        state.selectedDate.setDate(state.selectedDate.getDate() - 1);
+                        syncDatePickerUI();
+                        updateSunUI();
+                    });
+                }
+
+                const nextDayBtn = $('nextDayBtn');
+                if (nextDayBtn) {
+                    nextDayBtn.addEventListener('click', function () {
+                        state.selectedDate.setDate(state.selectedDate.getDate() + 1);
+                        syncDatePickerUI();
+                        updateSunUI();
+                    });
+                }
+
+                const datePicker = $('datePicker');
+                if (datePicker) {
+                    datePicker.addEventListener('change', function (e) {
+                        if (!e.target.value) return;
+                        const parts = e.target.value.split('-').map(Number);
+                        if (parts.length === 3) {
+                            state.selectedDate = new Date(parts[0], parts[1] - 1, parts[2]);
+                            syncDatePickerUI();
+                            updateSunUI();
+                        }
+                    });
+                }
+
+                const todayBtn = $('todayBtn');
+                if (todayBtn) {
+                    todayBtn.addEventListener('click', function () {
+                        state.selectedDate = new Date();
+                        syncDatePickerUI();
+                        updateSunUI();
+                    });
+                }
+
+                const saved = loadCoordsFromStorage();
+                if (saved) {
+                    applyCoordinatesAndLoad(saved.lat, saved.lon, false);
+                } else {
+                    applyCoordinatesAndLoad(DEFAULT_LAT, DEFAULT_LON, false);
+                }
+
+                requestLocation(false);
+            });
+        })();
+    </script>
+</body>
+</html>

@@ -243,17 +243,13 @@
             <div class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2 mb-2">
                     <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">ZONKRACHT</span>
-                    <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" title="Zonkracht" aria-hidden="true">
-                        <path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"></path>
-                        <circle cx="12" cy="11" r="2.2"></circle>
-                        <path d="M12 6.8v.8M12 14.4v.8M7.8 11h.8M15.4 11h.8"></path>
+                    <svg class="w-6 h-5 text-amber-400 shrink-0" viewBox="0 0 26 20" fill="none" xmlns="http://www.w3.org/2000/svg" title="Zonkracht (UV)" aria-hidden="true">
+                        <rect x="1" y="1" width="24" height="18" rx="4" stroke="currentColor" stroke-width="2"></rect>
+                        <text x="13" y="14" text-anchor="middle" fill="currentColor" font-size="10.5" font-weight="800" font-family="Inter, sans-serif">UV</text>
                     </svg>
                 </div>
                 <div>
-                    <div class="flex items-center gap-2 min-w-0">
-                        <div id="uvValue" class="text-2xl font-bold tracking-tight text-white tabular-nums">--</div>
-                        <span id="uvBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">--</span>
-                    </div>
+                    <div id="uvValue" class="text-2xl font-bold tracking-tight text-white tabular-nums truncate">--</div>
                     <div id="uvAdvice" class="text-[11px] font-medium text-amber-400 mt-1 truncate">Laden...</div>
                 </div>
             </div>
@@ -600,15 +596,9 @@
                     if (typeof cur.uv_index === 'number') {
                         const uv = cur.uv_index;
                         const info = getUvInfo(uv);
-                        setText('uvValue', uv.toFixed(1));
+                        setText('uvValue', uv.toFixed(1) + ' ' + info.label);
                         setText('uvAdvice', info.advice);
                         uvResult = uv.toFixed(1) + ' (' + info.label + ')';
-
-                        const badge = $('uvBadge');
-                        if (badge) {
-                            badge.textContent = info.label;
-                            badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 ' + info.cls;
-                        }
                     }
                 } catch (err) {
                     console.warn('Open-Meteo Weather fout:', err.message);

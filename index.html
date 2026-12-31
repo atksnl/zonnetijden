@@ -677,6 +677,16 @@
                 return dirs[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
             }
 
+            function getSeaTempInfo(temp) {
+                if (temp < 10) return 'IJskoud';
+                if (temp < 15) return 'Erg koud';
+                if (temp < 18) return 'Koud / fris';
+                if (temp < 21) return 'Koel';
+                if (temp < 24) return 'Aangenaam';
+                if (temp < 27) return 'Warm';
+                return 'Zeer warm';
+            }
+
             function getCloudInfo(pct) {
                 if (pct === 0) return 'Helder';
                 if (pct <= 25) return 'Licht bewolkt';
@@ -773,7 +783,7 @@
                     if (temp !== null && !Number.isNaN(temp)) {
                         const formatted = temp.toFixed(1).replace('.', ',') + ' °C';
                         setText('seaTempDisplay', formatted);
-                        setText('seaTempSub', 'Actueel');
+                        setText('seaTempSub', getSeaTempInfo(temp));
                         return formatted;
                     } else {
                         setText('seaTempDisplay', '-- °C');

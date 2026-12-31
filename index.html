@@ -669,26 +669,39 @@
 
             function requestLocation(isManualRefresh) {
                 const refreshIcon = $('refreshIcon');
-                if (isManualRefresh && refreshIcon) refreshIcon.classList.add('animate-spin');
+                const startTime = Date.now();
+
+                function stopSpinner() {
+                    if (!refreshIcon) return;
+                    const elapsed = Date.now() - startTime;
+                    const minDuration = isManualRefresh ? 700 : 0; // minimaal 0,7s draaien
+                    setTimeout(function () {
+                        refreshIcon.classList.remove('animate-spin');
+                    }, Math.max(0, minDuration - elapsed));
+                }
+
+                if (isManualRefresh && refreshIcon) {
+                    refreshIcon.classList.add('animate-spin');
+                }
 
                 if (!navigator.geolocation) {
                     showLocationError('Uw browser ondersteunt geen GPS-locatiebepaling.');
                     if (isManualRefresh) {
                         applyCoordinatesAndLoad(state.lat, state.lon, false);
                     }
-                    if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+                    stopSpinner();
                     return;
                 }
 
                 try {
                     navigator.geolocation.getCurrentPosition(
                         function (position) {
-                            if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+                            stopSpinner();
                             hideLocationError();
                             applyCoordinatesAndLoad(position.coords.latitude, position.coords.longitude, true);
                         },
                         function (error) {
-                            if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+                            stopSpinner();
                             let msg = 'Kon uw huidige locatie niet ophalen.';
                             if (error.code === error.PERMISSION_DENIED) {
                                 msg = 'Locatietoegang is geweigerd.';
@@ -702,10 +715,10 @@
                                 applyCoordinatesAndLoad(state.lat, state.lon, false);
                             }
                         },
-                        { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+                        { enableHighAccuracy: true, timeout: 8000, maximumAge: isManualRefresh ? 0 : 60000 }
                     );
                 } catch (err) {
-                    if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+                    stopSpinner();
                     showLocationError('Kon geen GPS-aanvraag starten.');
                 }
             }

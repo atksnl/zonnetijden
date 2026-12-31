@@ -61,13 +61,13 @@
             animation: sun-rise-horizon 2.2s ease-out both;
         }
 
-        /* 2. Maan krimpt van driekwart naar een kwart */
-        @keyframes moon-shadow-shrink {
-            0% { transform: translateX(13px); }
-            100% { transform: translateX(0px); }
+        /* 2. Zon zakt achter de horizon (spiegelbeeld van Zon op) */
+        @keyframes sun-set-horizon {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(13px); }
         }
-        .anim-moon-shadow {
-            animation: moon-shadow-shrink 2.4s ease-in-out both;
+        .anim-sun-set {
+            animation: sun-set-horizon 2.2s ease-in both;
         }
 
         /* 3. UV-rand gaat van stippellijn naar volledig gesloten lijn */
@@ -281,16 +281,17 @@
                     <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">ZON ONDER</span>
                     <svg class="w-5 h-5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <defs>
-                            <clipPath id="moon-outline-clip">
-                                <circle cx="12" cy="12" r="8"></circle>
+                            <clipPath id="horizon-clip-set">
+                                <rect x="0" y="0" width="24" height="17"></rect>
                             </clipPath>
-                            <mask id="moon-phase-mask">
-                                <rect x="0" y="0" width="24" height="24" fill="white"></rect>
-                                <circle class="anim-moon-shadow" cx="15" cy="9" r="7.5" fill="black"></circle>
-                            </mask>
                         </defs>
-                        <circle cx="12" cy="12" r="8" mask="url(#moon-phase-mask)"></circle>
-                        <circle class="anim-moon-shadow" cx="15" cy="9" r="7.5" clip-path="url(#moon-outline-clip)"></circle>
+                        <g clip-path="url(#horizon-clip-set)">
+                            <g class="anim-sun-set">
+                                <circle cx="12" cy="14" r="4"></circle>
+                                <path d="M12 4v2.5M4.93 7.93l1.77 1.77M19.07 7.93l-1.77 1.77M3 14h2M19 14h2"></path>
+                            </g>
+                        </g>
+                        <line x1="2" y1="17" x2="22" y2="17"></line>
                     </svg>
                 </div>
                 <div>

@@ -272,7 +272,7 @@
                 </div>
                 <div>
                     <div id="sunriseTime" class="text-3xl font-bold tracking-tight text-white tabular-nums">--:--</div>
-                    <div id="sunriseSub" class="text-[11px] font-medium text-amber-400 mt-1 truncate">Daglicht om: --:--</div>
+                    <div id="sunriseSub" class="text-[11px] font-medium text-amber-400 mt-1 truncate">Het is licht om --:--</div>
                 </div>
             </div>
 
@@ -297,7 +297,7 @@
                 </div>
                 <div>
                     <div id="sunsetTime" class="text-3xl font-bold tracking-tight text-white tabular-nums">--:--</div>
-                    <div id="sunsetSub" class="text-[11px] font-medium text-amber-400 mt-1 truncate">Donker om: --:--</div>
+                    <div id="sunsetSub" class="text-[11px] font-medium text-amber-400 mt-1 truncate">Het is donker om --:--</div>
                 </div>
             </div>
         </section>
@@ -591,9 +591,9 @@
                     const sunsetStr = formatTime(sunset);
 
                     setText('sunriseTime', sunriseStr);
-                    setText('sunriseSub', 'Daglicht om: ' + formatTime(dawn));
+                    setText('sunriseSub', 'Het is licht om ' + formatTime(dawn));
                     setText('sunsetTime', sunsetStr);
-                    setText('sunsetSub', 'Donker om: ' + formatTime(dusk));
+                    setText('sunsetSub', 'Het is donker om ' + formatTime(dusk));
 
                     return { sunrise: sunriseStr, sunset: sunsetStr };
                 } catch (err) {

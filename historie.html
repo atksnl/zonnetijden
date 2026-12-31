@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="nl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#020617">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Zonnetijden - Historie">
+    <title>Zonnetijden - Historie</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            background-color: #020617;
+            color: #f8fafc;
+        }
+        body {
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-500/30 selection:text-amber-200 min-h-screen flex flex-col">
+
+    <main class="w-full max-w-4xl mx-auto flex flex-col gap-3 px-3 pt-3 pb-6 flex-1">
+
+        <!-- Header -->
+        <header class="flex items-center justify-between">
+            <h1 class="text-2xl font-bold tracking-tight text-white">Historie</h1>
+            <a href="index.html" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-amber-400 hover:text-amber-300 text-xs font-semibold transition-colors">
+                ← Terug
+            </a>
+        </header>
+
+        <!-- Grid container -->
+        <div id="gridWrapper" class="bg-slate-800/90 border border-slate-600/60 rounded-2xl overflow-hidden flex-1">
+            <div id="scrollArea" class="overflow-x-auto overflow-y-auto max-h-[80vh]">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead class="bg-slate-900/95 sticky top-0 z-10 border-b border-slate-600/60">
+                        <tr>
+                            <th class="px-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Datum &amp; tijd</th>
+                            <th class="px-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Locatie</th>
+                            <th class="px-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Zon op</th>
+                            <th class="px-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Zon onder</th>
+                            <th class="px-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Wind</th>
+                            <th class="px-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Zonkracht</th>
+                            <th class="px-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Zeewater</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyBody" class="divide-y divide-slate-700/60">
+                        <!-- Wordt gevuld via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <p id="emptyState" class="hidden text-center text-xs text-slate-400 py-8">
+            Er zijn nog geen opgeslagen metingen.
+        </p>
+
+    </main>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const HISTORY_KEY = 'zonnetijden_historie_v1';
+
+            function formatDateTime(isoString) {
+                if (!isoString) return '-';
+                const d = new Date(isoString);
+                if (Number.isNaN(d.getTime())) return isoString;
+                const dd = String(d.getDate()).padStart(2, '0');
+                const mm = String(d.getMonth() + 1).padStart(2, '0');
+                const yyyy = d.getFullYear();
+                const hh = String(d.getHours()).padStart(2, '0');
+                const min = String(d.getMinutes()).padStart(2, '0');
+                return dd + '-' + mm + '-' + yyyy + ' ' + hh + ':' + min;
+            }
+
+            function renderHistory() {
+                const body = document.getElementById('historyBody');
+                const emptyState = document.getElementById('emptyState');
+                const gridWrapper = document.getElementById('gridWrapper');
+                const scrollArea = document.getElementById('scrollArea');
+
+                let items = [];
+                try {
+                    const raw = localStorage.getItem(HISTORY_KEY);
+                    const parsed = raw ? JSON.parse(raw) : [];
+                    if (Array.isArray(parsed)) items = parsed;
+                } catch (e) {
+                    items = [];
+                }
+
+                if (items.length === 0) {
+                    gridWrapper.classList.add('hidden');
+                    emptyState.classList.remove('hidden');
+                    return;
+                }
+
+                // Sorteer van oud naar nieuw op datum & tijd
+                items.sort(function (a, b) {
+                    return new Date(a.timestamp || 0) - new Date(b.timestamp || 0);
+                });
+
+                const fragment = document.createDocumentFragment();
+                items.forEach(function (item) {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-700/40 transition-colors';
+
+                    const cells = [
+                        formatDateTime(item.timestamp),
+                        item.locatie || '-',
+                        item.zonOp || '-',
+                        item.zonOnder || '-',
+                        item.wind || '-',
+                        item.zonkracht || '-',
+                        item.zeewater || '-'
+                    ];
+
+                    cells.forEach(function (val, idx) {
+                        const td = document.createElement('td');
+                        td.className = idx === 0
+                            ? 'px-3 py-2 text-amber-400 font-medium tabular-nums whitespace-nowrap'
+                            : 'px-3 py-2 text-slate-100 tabular-nums whitespace-nowrap';
+                        td.textContent = val;
+                        tr.appendChild(td);
+                    });
+
+                    fragment.appendChild(tr);
+                });
+
+                body.innerHTML = '';
+                body.appendChild(fragment);
+
+                // Scroll naar de nieuwste regel (onderaan)
+                requestAnimationFrame(function () {
+                    scrollArea.scrollTop = scrollArea.scrollHeight;
+                    const rows = body.querySelectorAll('tr');
+                    if (rows.length > 0) {
+                        rows[rows.length - 1].scrollIntoView({ behavior: 'auto', block: 'end' });
+                    }
+                });
+            }
+
+            window.addEventListener('DOMContentLoaded', renderHistory);
+        })();
+    </script>
+</body>
+</html>

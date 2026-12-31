@@ -259,6 +259,13 @@
             <div id="seaTempDisplay" class="text-2xl font-bold tracking-tight text-white tabular-nums shrink-0">-- °C</div>
         </section>
 
+        <!-- 7. Link naar Historie pagina -->
+        <footer class="pt-1 pb-1 text-center">
+            <a href="historie.html" class="inline-flex items-center gap-1.5 text-xs font-medium text-amber-400 hover:text-amber-300 underline underline-offset-4 transition-colors">
+                Historie
+            </a>
+        </footer>
+
     </main>
 
     <script>
@@ -268,6 +275,7 @@
             const DEFAULT_LAT = 52.3676;
             const DEFAULT_LON = 4.9041;
             const STORAGE_KEY = 'zonnetijden_last_coords_v1';
+            const HISTORY_KEY = 'zonnetijden_historie_v1';
             const DAY_CODES = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
 
             const state = {
@@ -315,6 +323,22 @@
                     return null;
                 }
                 return null;
+            }
+
+            // =====================================================================
+            // HISTORIE OPSLAAN IN LOCALSTORAGE
+            // =====================================================================
+            function saveHistoryEntry(entry) {
+                try {
+                    const raw = localStorage.getItem(HISTORY_KEY);
+                    const list = raw ? JSON.parse(raw) : [];
+                    if (Array.isArray(list)) {
+                        list.push(entry);
+                        localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+                    }
+                } catch (e) {
+                    console.warn('Kon historie niet opslaan:', e.message);
+                }
             }
 
             // =====================================================================
@@ -426,14 +450,20 @@
                     const dawn = calculateSunEventUTC(baseDate, state.lat, state.lon, 96, true);
                     const dusk = calculateSunEventUTC(baseDate, state.lat, state.lon, 96, false);
 
-                    setText('sunriseTime', formatTime(sunrise));
+                    const sunriseStr = formatTime(sunrise);
+                    const sunsetStr = formatTime(sunset);
+
+                    setText('sunriseTime', sunriseStr);
                     setText('sunriseSub', 'Licht: ' + formatTime(dawn));
-                    setText('sunsetTime', formatTime(sunset));
+                    setText('sunsetTime', sunsetStr);
                     setText('sunsetSub', 'Donker: ' + formatTime(dusk));
+
+                    return { sunrise: sunriseStr, sunset: sunsetStr };
                 } catch (err) {
                     console.warn('NOAA fout:', err.message);
                     setText('sunriseTime', '--:--');
                     setText('sunsetTime', '--:--');
+                    return { sunrise: '--:--', sunset: '--:--' };
                 }
             }
 
@@ -452,16 +482,19 @@
                     const city = addr.city || addr.town || addr.village || addr.municipality || addr.county || '';
                     const country = addr.country || '';
 
+                    let label = lat.toFixed(2) + '°, ' + lon.toFixed(2) + '°';
                     if (city && country) {
-                        setText('locationNameDisplay', city + ', ' + country);
+                        label = city + ', ' + country;
                     } else if (city || country) {
-                        setText('locationNameDisplay', city || country);
-                    } else {
-                        setText('locationNameDisplay', lat.toFixed(2) + '°, ' + lon.toFixed(2) + '°');
+                        label = city || country;
                     }
+                    setText('locationNameDisplay', label);
+                    return label;
                 } catch (err) {
                     console.warn('Nominatim fout:', err.message);
-                    setText('locationNameDisplay', lat.toFixed(2) + '°, ' + lon.toFixed(2) + '°');
+                    const fallback = lat.toFixed(2) + '°, ' + lon.toFixed(2) + '°';
+                    setText('locationNameDisplay', fallback);
+                    return fallback;
                 }
             }
 
@@ -499,6 +532,8 @@
             }
 
             async function fetchWeatherAndUV(lat, lon) {
+                let windResult = '--';
+                let uvResult = '--';
                 try {
                     const url = 'https://api.open-meteo.com/v1/forecast?latitude=' +
                         encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lon) +
@@ -517,6 +552,7 @@
 
                         setText('windMain', dir + ' ' + bft);
                         setText('windSub', spd + ' km/u');
+                        windResult = dir + ' ' + bft + ' (' + spd + ' km/u)';
 
                         const arrow = $('windArrow');
                         if (arrow) arrow.style.transform = 'rotate(' + ((deg + 180) % 360) + 'deg)';
@@ -527,6 +563,7 @@
                         const info = getUvInfo(uv);
                         setText('uvValue', 'UV ' + uv.toFixed(1));
                         setText('uvAdvice', info.advice);
+                        uvResult = 'UV ' + uv.toFixed(1) + ' (' + info.label + ')';
 
                         const badge = $('uvBadge');
                         if (badge) {
@@ -541,6 +578,7 @@
                     setText('uvValue', 'UV --');
                     setText('uvAdvice', err.name === 'AbortError' ? 'Time-out' : 'Niet beschikbaar');
                 }
+                return { wind: windResult, uv: uvResult };
             }
 
             // =====================================================================
@@ -560,31 +598,48 @@
                         : null;
 
                     if (temp !== null && !Number.isNaN(temp)) {
-                        setText('seaTempDisplay', temp.toFixed(1).replace('.', ',') + ' °C');
+                        const formatted = temp.toFixed(1).replace('.', ',') + ' °C';
+                        setText('seaTempDisplay', formatted);
                         setText('seaTempSub', 'Actueel');
+                        return formatted;
                     } else {
                         setText('seaTempDisplay', '-- °C');
                         setText('seaTempSub', 'Niet beschikbaar');
+                        return '--';
                     }
                 } catch (err) {
                     console.warn('Open-Meteo Marine fout:', err.message);
                     setText('seaTempDisplay', '-- °C');
                     setText('seaTempSub', 'Niet beschikbaar');
+                    return '--';
                 }
             }
 
             // =====================================================================
             // COÖRDINATIE, FOUTMELDINGEN & GEOLOCATIE
             // =====================================================================
-            function applyCoordinatesAndLoad(lat, lon, save) {
+            async function applyCoordinatesAndLoad(lat, lon, save) {
                 state.lat = lat;
                 state.lon = lon;
                 if (save) saveCoordsToStorage(lat, lon);
 
-                updateSunUI();
-                fetchLocationName(lat, lon);
-                fetchWeatherAndUV(lat, lon);
-                fetchSeaTemperature(lat, lon);
+                const sun = updateSunUI();
+                const [locName, weather, seaTemp] = await Promise.all([
+                    fetchLocationName(lat, lon),
+                    fetchWeatherAndUV(lat, lon),
+                    fetchSeaTemperature(lat, lon)
+                ]);
+
+                const now = new Date();
+                saveHistoryEntry({
+                    timestamp: now.toISOString(),
+                    locatie: locName,
+                    zonOp: sun.sunrise,
+                    zonOnder: sun.sunset,
+                    wind: weather.wind,
+                    zonkracht: weather.uv,
+                    zeewater: seaTemp
+                });
             }
 
             function showLocationError(message) {
@@ -617,9 +672,7 @@
                 if (!navigator.geolocation) {
                     showLocationError('Uw browser ondersteunt geen GPS-locatiebepaling.');
                     if (isManualRefresh) {
-                        fetchLocationName(state.lat, state.lon);
-                        fetchWeatherAndUV(state.lat, state.lon);
-                        fetchSeaTemperature(state.lat, state.lon);
+                        applyCoordinatesAndLoad(state.lat, state.lon, false);
                     }
                     if (refreshIcon) refreshIcon.classList.remove('animate-spin');
                     return;
@@ -644,9 +697,7 @@
                             }
                             showLocationError(msg);
                             if (isManualRefresh) {
-                                fetchLocationName(state.lat, state.lon);
-                                fetchWeatherAndUV(state.lat, state.lon);
-                                fetchSeaTemperature(state.lat, state.lon);
+                                applyCoordinatesAndLoad(state.lat, state.lon, false);
                             }
                         },
                         { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }

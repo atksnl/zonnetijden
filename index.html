@@ -707,6 +707,7 @@
             async function fetchWeatherAndUV(lat, lon) {
                 let windResult = '--';
                 let uvResult = '--';
+                let cloudResult = '--';
                 try {
                     const url = 'https://api.open-meteo.com/v1/forecast?latitude=' +
                         encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lon) +
@@ -746,8 +747,10 @@
 
                     if (typeof cur.cloud_cover === 'number') {
                         const pct = Math.round(cur.cloud_cover);
+                        const cloudInfo = getCloudInfo(pct);
                         setText('cloudValue', pct + '%');
-                        setText('cloudSub', getCloudInfo(pct));
+                        setText('cloudSub', cloudInfo);
+                        cloudResult = pct + '% (' + cloudInfo + ')';
                     } else {
                         setText('cloudValue', '--%');
                         setText('cloudSub', 'Niet beschikbaar');
@@ -761,7 +764,7 @@
                     setText('cloudValue', '--%');
                     setText('cloudSub', err.name === 'AbortError' ? 'Time-out' : 'Niet beschikbaar');
                 }
-                return { wind: windResult, uv: uvResult };
+                return { wind: windResult, uv: uvResult, cloud: cloudResult };
             }
 
             // =====================================================================
@@ -826,6 +829,7 @@
                         zonOnder: sun.sunset,
                         wind: weather.wind,
                         zonkracht: weather.uv,
+                        bewolking: weather.cloud,
                         zeewater: seaTemp
                     });
                 }

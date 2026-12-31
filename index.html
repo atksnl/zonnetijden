@@ -220,32 +220,33 @@
                 </button>
             </div>
 
-            <!-- Regel 2: Actuele live tijd -->
-            <div id="currentTimeDisplay" class="text-3xl font-bold tabular-nums tracking-tight text-white leading-none">--:--:--</div>
-
-            <!-- Regel 3: Compacte datumselector -->
-            <div class="flex items-center justify-between gap-1 bg-slate-900/70 border border-slate-600/60 rounded-xl p-1">
-                <button id="prevDayBtn" type="button" aria-label="Vorige dag" class="p-1.5 rounded-lg text-amber-400 hover:text-amber-300 hover:bg-slate-700 transition-colors active:scale-95 shrink-0">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
-                    </svg>
-                </button>
-
-                <div class="flex items-center justify-center gap-2 flex-1 min-w-0">
-                    <label for="datePicker" class="relative flex items-center justify-center gap-1.5 cursor-pointer py-0.5">
-                        <span id="dateDisplayText" class="text-sm font-semibold text-slate-100 tabular-nums whitespace-nowrap">-- --</span>
-                        <input id="datePicker" type="date" aria-label="Kies een datum" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
-                    </label>
+            <!-- Regel 2: Datum + tijd als één string links, aparte knoppen rechts -->
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="flex items-baseline gap-2 whitespace-nowrap min-w-0">
+                        <label for="datePicker" class="relative flex items-baseline cursor-pointer">
+                            <span id="dateDisplayText" class="text-lg font-bold tracking-tight text-slate-100 tabular-nums whitespace-nowrap">-- --</span>
+                            <input id="datePicker" type="date" aria-label="Kies een datum" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                        </label>
+                        <div id="currentTimeDisplay" class="text-lg font-bold tabular-nums tracking-tight text-white leading-none whitespace-nowrap">--:--:--</div>
+                    </div>
                     <button id="todayBtn" type="button" class="hidden px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[9px] font-semibold uppercase tracking-wider hover:bg-amber-500/30 transition-colors shrink-0">
                         Vandaag
                     </button>
                 </div>
 
-                <button id="nextDayBtn" type="button" aria-label="Volgende dag" class="p-1.5 rounded-lg text-amber-400 hover:text-amber-300 hover:bg-slate-700 transition-colors active:scale-95 shrink-0">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
-                    </svg>
-                </button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="prevDayBtn" type="button" title="Vorige dag" aria-label="Vorige dag" class="w-9 h-9 rounded-xl bg-amber-500 active:bg-amber-400 shadow-sm flex items-center justify-center text-slate-950 transition-colors active:scale-95">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                    </button>
+                    <button id="nextDayBtn" type="button" title="Volgende dag" aria-label="Volgende dag" class="w-9 h-9 rounded-xl bg-amber-500 active:bg-amber-400 shadow-sm flex items-center justify-center text-slate-950 transition-colors active:scale-95">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </button>
+                </div>
             </div>
         </section>
 

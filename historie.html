@@ -82,6 +82,23 @@
 
     </main>
 
+    <!-- Eigen bevestigingsmodal (zonder browser-titel) -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm px-4">
+        <div class="w-full max-w-xs bg-slate-800 border border-slate-600/70 rounded-2xl p-5 shadow-2xl">
+            <p class="text-sm font-medium text-slate-100 leading-relaxed mb-5">
+                Wil je de volledige historie verwijderen?
+            </p>
+            <div class="flex items-center justify-end gap-2.5">
+                <button id="cancelClearBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-700/80 hover:bg-slate-600 text-slate-200 text-xs font-semibold transition-colors active:scale-95">
+                    Annuleren
+                </button>
+                <button id="confirmClearBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition-colors active:scale-95">
+                    Verwijderen
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
         (function () {
             'use strict';
@@ -121,6 +138,9 @@
                     emptyState.classList.remove('hidden');
                     return;
                 }
+
+                gridWrapper.classList.remove('hidden');
+                emptyState.classList.add('hidden');
 
                 // Sorteer van oud naar nieuw op datum & tijd
                 items.sort(function (a, b) {
@@ -169,15 +189,39 @@
 
             window.addEventListener('DOMContentLoaded', function () {
                 renderHistory();
+
                 const clearBtn = document.getElementById('clearHistoryBtn');
-                if (clearBtn) {
+                const modal = document.getElementById('confirmModal');
+                const cancelBtn = document.getElementById('cancelClearBtn');
+                const confirmBtn = document.getElementById('confirmClearBtn');
+
+                if (clearBtn && modal) {
                     clearBtn.addEventListener('click', function () {
-                        if (confirm('Weet je zeker dat je de volledige historie wilt verwijderen?')) {
-                            try {
-                                localStorage.removeItem(HISTORY_KEY);
-                            } catch (e) {}
-                            renderHistory();
+                        modal.classList.remove('hidden');
+                    });
+                }
+
+                if (cancelBtn && modal) {
+                    cancelBtn.addEventListener('click', function () {
+                        modal.classList.add('hidden');
+                    });
+                }
+
+                if (modal) {
+                    modal.addEventListener('click', function (e) {
+                        if (e.target === modal) {
+                            modal.classList.add('hidden');
                         }
+                    });
+                }
+
+                if (confirmBtn && modal) {
+                    confirmBtn.addEventListener('click', function () {
+                        try {
+                            localStorage.removeItem(HISTORY_KEY);
+                        } catch (e) {}
+                        modal.classList.add('hidden');
+                        renderHistory();
                     });
                 }
             });

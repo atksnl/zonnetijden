@@ -741,9 +741,10 @@
                     if (typeof cur.uv_index === 'number') {
                         const uv = cur.uv_index;
                         const info = getUvInfo(uv);
-                        setText('uvValue', uv.toFixed(1) + ' ' + info.label);
+                        const uvFormatted = uv.toFixed(1).replace('.', ',');
+                        setText('uvValue', uvFormatted + ' ' + info.label);
                         setText('uvAdvice', info.advice);
-                        uvResult = uv.toFixed(1) + ' (' + info.label + ')';
+                        uvResult = uvFormatted + ' (' + info.label + ')';
                     }
 
                     if (typeof cur.cloud_cover === 'number') {

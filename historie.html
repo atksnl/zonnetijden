@@ -71,14 +71,14 @@
                 <table class="w-full text-left border-collapse text-xs">
                     <thead class="bg-slate-900/95 sticky top-0 z-10 border-b border-slate-600/60">
                         <tr>
-                            <th class="px-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Datum &amp; tijd</th>
-                            <th class="px-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Locatie</th>
-                            <th class="px-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Zon op</th>
-                            <th class="px-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Zon onder</th>
-                            <th class="px-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Wind</th>
-                            <th class="px-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Zonkracht</th>
-                            <th class="px-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Bewolking</th>
-                            <th class="px-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Zeewater</th>
+                            <th class="px-[0.45em] first:pl-3 last:pr-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Datum &amp; tijd</th>
+                            <th class="px-[0.45em] first:pl-3 last:pr-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Locatie</th>
+                            <th class="px-[0.45em] first:pl-3 last:pr-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Zon op</th>
+                            <th class="px-[0.45em] first:pl-3 last:pr-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Zon onder</th>
+                            <th class="px-[0.45em] first:pl-3 last:pr-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Wind</th>
+                            <th class="px-[0.45em] first:pl-3 last:pr-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Zonkracht</th>
+                            <th class="px-[0.45em] first:pl-3 last:pr-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Bewolking</th>
+                            <th class="px-[0.45em] first:pl-3 last:pr-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Zeewater</th>
                         </tr>
                     </thead>
                     <tbody id="historyBody" class="divide-y divide-slate-700/60">
@@ -170,14 +170,14 @@
                         item.zonOp || '-',
                         item.zonOnder || '-',
                         item.wind || '-',
-                        item.zonkracht || '-',
+                        (item.zonkracht || '-').replace(/(\d)\.(\d)/, '$1,$2'),
                         item.bewolking || '-',
                         item.zeewater || '-'
                     ];
 
                     cells.forEach(function (val, idx) {
                         const td = document.createElement('td');
-                        td.className = 'px-3 py-2 text-slate-100 tabular-nums whitespace-nowrap';
+                        td.className = 'px-[0.45em] first:pl-3 last:pr-3 py-2 text-slate-100 tabular-nums whitespace-nowrap';
                         td.textContent = val;
                         tr.appendChild(td);
                     });

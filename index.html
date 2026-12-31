@@ -250,7 +250,7 @@
         <section class="grid grid-cols-2 gap-2.5">
             <!-- Linker kaart: ZON OP -->
             <div class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
-                <div class="flex items-center justify-between gap-2 mb-2 overflow-hidden">
+                <div class="flex items-center justify-between gap-2 mb-1 overflow-hidden">
                     <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">ZON OP</span>
                     <svg class="w-5 h-5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <defs>
@@ -268,14 +268,14 @@
                     </svg>
                 </div>
                 <div>
-                    <div id="sunriseTime" class="text-3xl font-bold tracking-tight text-white tabular-nums">--:--</div>
+                    <div id="sunriseTime" class="text-3xl font-bold tracking-tight text-white tabular-nums leading-tight">--:--</div>
                     <div id="sunriseSub" class="text-[11px] font-medium text-amber-400 mt-1 truncate">Het is licht om --:--</div>
                 </div>
             </div>
 
             <!-- Rechter kaart: ZON ONDER -->
             <div class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
-                <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center justify-between gap-2 mb-1">
                     <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">ZON ONDER</span>
                     <svg class="w-5 h-5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <defs>
@@ -293,7 +293,7 @@
                     </svg>
                 </div>
                 <div>
-                    <div id="sunsetTime" class="text-3xl font-bold tracking-tight text-white tabular-nums">--:--</div>
+                    <div id="sunsetTime" class="text-3xl font-bold tracking-tight text-white tabular-nums leading-tight">--:--</div>
                     <div id="sunsetSub" class="text-[11px] font-medium text-amber-400 mt-1 truncate">Het is donker om --:--</div>
                 </div>
             </div>
@@ -303,21 +303,21 @@
         <section class="grid grid-cols-2 gap-2.5">
             <!-- Linker kaart: WIND -->
             <div class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
-                <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center justify-between gap-2 mb-1">
                     <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">WIND</span>
                     <svg id="windArrow" class="w-5 h-5 text-amber-400 transition-transform duration-700 shrink-0" style="transform: rotate(0deg);" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" title="Windrichting">
                         <path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"></path>
                     </svg>
                 </div>
                 <div>
-                    <div id="windMain" class="text-2xl font-bold tracking-tight text-white tabular-nums truncate">-- --</div>
+                    <div id="windMain" class="text-2xl font-bold tracking-tight text-white tabular-nums leading-tight truncate">-- --</div>
                     <div id="windSub" class="text-[11px] font-medium text-amber-400 mt-1 truncate">-- km/u</div>
                 </div>
             </div>
 
             <!-- Rechter kaart: ZONKRACHT -->
             <div class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
-                <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center justify-between gap-2 mb-1">
                     <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">ZONKRACHT</span>
                     <svg class="w-6 h-5 text-amber-400 shrink-0" viewBox="0 0 26 20" fill="none" xmlns="http://www.w3.org/2000/svg" title="Zonkracht (UV)" aria-hidden="true">
                         <rect class="anim-uv-border" x="1" y="1" width="24" height="18" rx="4" stroke="currentColor" stroke-width="2"></rect>
@@ -325,7 +325,7 @@
                     </svg>
                 </div>
                 <div>
-                    <div id="uvValue" class="text-2xl font-bold tracking-tight text-white tabular-nums truncate">--</div>
+                    <div id="uvValue" class="text-2xl font-bold tracking-tight text-white tabular-nums leading-tight truncate">--</div>
                     <div id="uvAdvice" class="text-[11px] font-medium text-amber-400 mt-1 truncate">Laden...</div>
                 </div>
             </div>
@@ -335,7 +335,7 @@
         <section class="grid grid-cols-2 gap-2.5">
             <!-- Linker kaart: BEWOLKING -->
             <div class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
-                <div class="flex items-center justify-between gap-2 mb-2 overflow-hidden">
+                <div class="flex items-center justify-between gap-2 mb-1 overflow-hidden">
                     <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">BEWOLKING</span>
                     <svg class="w-6 h-5 text-amber-400 shrink-0 overflow-hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" title="Bewolking" aria-hidden="true">
                         <g class="anim-cloud-wrap">
@@ -344,14 +344,14 @@
                     </svg>
                 </div>
                 <div>
-                    <div id="cloudValue" class="text-2xl font-bold tracking-tight text-white tabular-nums truncate">--%</div>
+                    <div id="cloudValue" class="text-2xl font-bold tracking-tight text-white tabular-nums leading-tight truncate">--%</div>
                     <div id="cloudSub" class="text-[11px] font-medium text-amber-400 mt-1 truncate">Laden...</div>
                 </div>
             </div>
 
             <!-- Rechter kaart: ZEEWATER -->
             <div class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
-                <div class="flex items-center justify-between gap-2 mb-2 overflow-hidden">
+                <div class="flex items-center justify-between gap-2 mb-1 overflow-hidden">
                     <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">ZEEWATER</span>
                     <svg class="w-6 h-5 text-amber-400 shrink-0 overflow-hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <defs>
@@ -366,7 +366,7 @@
                     </svg>
                 </div>
                 <div>
-                    <div id="seaTempDisplay" class="text-2xl font-bold tracking-tight text-white tabular-nums truncate">-- °C</div>
+                    <div id="seaTempDisplay" class="text-2xl font-bold tracking-tight text-white tabular-nums leading-tight truncate">-- °C</div>
                     <div id="seaTempSub" class="text-[11px] font-medium text-amber-400 mt-1 truncate">Laden...</div>
                 </div>
             </div>

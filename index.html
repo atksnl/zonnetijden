@@ -207,12 +207,12 @@
         </div>
 
         <!-- 3. Gecombineerd bovenste blok (1 volle breedte kaart) -->
-        <section class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col gap-2.5">
-            <!-- Regel 1: Plaatsnaam & land + tijd + GPS-knop voor handmatige coördinaten -->
-            <div class="flex items-center justify-between gap-2">
+        <section class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col gap-0.5">
+            <!-- Regel 1: Plaatsnaam & land + tijd + GPS-knop rechtsboven -->
+            <div class="flex items-start justify-between gap-2">
                 <div class="flex flex-col min-w-0">
                     <span id="locationNameDisplay" class="text-[11px] font-semibold uppercase tracking-wider text-slate-300 truncate">LOCATIE BEPALEN...</span>
-                    <div id="currentTimeDisplay" class="text-3xl font-bold tracking-tight text-white tabular-nums leading-tight">--:--:--</div>
+                    <div id="currentTimeDisplay" class="text-3xl font-bold tracking-tight text-white tabular-nums leading-tight mt-0.5">--:--:--</div>
                 </div>
                 <button id="editCoordsBtn" type="button" title="Locatie zoeken" aria-label="Locatie zoeken" class="h-9 px-3 rounded-xl bg-amber-500 active:bg-amber-400 shadow-sm inline-flex items-center gap-1.5 text-slate-950 text-xs font-semibold transition-colors active:scale-95 shrink-0">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">

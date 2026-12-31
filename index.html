@@ -234,7 +234,7 @@
                     </svg>
                 </div>
                 <div>
-                    <div id="windMain" class="text-2xl font-bold tracking-tight text-white tabular-nums">-- --</div>
+                    <div id="windMain" class="text-2xl font-bold tracking-tight text-white tabular-nums truncate">-- --</div>
                     <div id="windSub" class="text-[11px] font-medium text-amber-400 mt-1 truncate">-- km/u</div>
                 </div>
             </div>
@@ -548,6 +548,25 @@
                 return 12;
             }
 
+            function beaufortDescription(bft) {
+                const labels = [
+                    'Windstil',
+                    'Zwak',
+                    'Zwak',
+                    'Matig',
+                    'Matig',
+                    'Vrij krachtig',
+                    'Krachtig',
+                    'Hard',
+                    'Stormachtig',
+                    'Storm',
+                    'Zware storm',
+                    'Zeer zware storm',
+                    'Orkaan'
+                ];
+                return labels[bft] || '';
+            }
+
             function degreesToCompass(deg) {
                 const dirs = ['N', 'NO', 'O', 'ZO', 'Z', 'ZW', 'W', 'NW'];
                 return dirs[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
@@ -585,9 +604,10 @@
                         const bft = kmhToBeaufort(cur.wind_speed_10m);
                         const dir = degreesToCompass(deg);
 
-                        setText('windMain', dir + ' ' + bft);
+                        const bftDesc = beaufortDescription(bft);
+                        setText('windMain', dir + ' ' + bft + (bftDesc ? ' ' + bftDesc : ''));
                         setText('windSub', spd + ' km/u');
-                        windResult = dir + ' ' + bft + ' (' + spd + ' km/u)';
+                        windResult = dir + ' ' + bft + (bftDesc ? ' ' + bftDesc : '') + ' (' + spd + ' km/u)';
 
                         const arrow = $('windArrow');
                         if (arrow) arrow.style.transform = 'rotate(' + ((deg + 180) % 360) + 'deg)';

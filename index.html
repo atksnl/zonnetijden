@@ -490,6 +490,23 @@
                 }
             }
 
+            function getLocationToday() {
+                const now = new Date();
+                if (!state.timezone) {
+                    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                }
+                const parts = new Intl.DateTimeFormat('en-CA', {
+                    timeZone: state.timezone,
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit'
+                }).formatToParts(now);
+                const y = Number(parts.find(p => p.type === 'year').value);
+                const m = Number(parts.find(p => p.type === 'month').value);
+                const d = Number(parts.find(p => p.type === 'day').value);
+                return new Date(y, m - 1, d);
+            }
+
             function syncDatePickerUI() {
                 try {
                     const y = state.selectedDate.getFullYear();
@@ -502,7 +519,7 @@
 
                     setText('dateDisplayText', dayCode + ' ' + d + '-' + m + '-' + y);
 
-                    const today = new Date();
+                    const today = getLocationToday();
                     const isToday = y === today.getFullYear() &&
                         state.selectedDate.getMonth() === today.getMonth() &&
                         state.selectedDate.getDate() === today.getDate();
@@ -715,7 +732,13 @@
 
                     const data = await response.json();
                     if (data && data.timezone) {
+                        const prevTz = state.timezone;
                         state.timezone = data.timezone;
+                        if (prevTz !== data.timezone) {
+                            state.selectedDate = getLocationToday();
+                            syncDatePickerUI();
+                            updateSunUI();
+                        }
                         updateClock();
                     }
                     const cur = data && data.current ? data.current : {};
@@ -1119,7 +1142,7 @@
                 const todayBtn = $('todayBtn');
                 if (todayBtn) {
                     todayBtn.addEventListener('click', function () {
-                        state.selectedDate = new Date();
+                        state.selectedDate = getLocationToday();
                         syncDatePickerUI();
                         updateSunUI();
                     });

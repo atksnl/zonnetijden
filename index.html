@@ -679,13 +679,14 @@
                 results.classList.add('hidden');
 
                 try {
-                    const url = 'https://nominatim.openstreetmap.org/search?format=json&q=' +
-                        encodeURIComponent(query) + '&limit=5&accept-language=nl';
+                    const url = 'https://geocoding-api.open-meteo.com/v1/search?name=' +
+                        encodeURIComponent(query) + '&count=5&language=nl&format=json';
                     const response = await fetchWithTimeout(url, { headers: { 'Accept': 'application/json' } }, 8000);
                     if (!response.ok) throw new Error('HTTP ' + response.status);
 
                     const data = await response.json();
-                    if (!Array.isArray(data) || data.length === 0) {
+                    const items = data && Array.isArray(data.results) ? data.results : [];
+                    if (items.length === 0) {
                         status.textContent = 'Geen resultaten gevonden.';
                         return;
                     }
@@ -693,15 +694,16 @@
                     status.classList.add('hidden');
                     results.classList.remove('hidden');
 
-                    data.forEach(function (item) {
+                    items.forEach(function (item) {
                         const li = document.createElement('li');
                         const btn = document.createElement('button');
                         btn.type = 'button';
                         btn.className = 'w-full text-left px-3 py-2 text-xs text-slate-100 hover:bg-slate-700/70 transition-colors';
-                        btn.textContent = item.display_name;
+                        const parts = [item.name, item.admin1, item.country].filter(Boolean);
+                        btn.textContent = parts.join(', ');
                         btn.addEventListener('click', function () {
-                            const lat = parseFloat(item.lat);
-                            const lon = parseFloat(item.lon);
+                            const lat = parseFloat(item.latitude);
+                            const lon = parseFloat(item.longitude);
                             if (!Number.isNaN(lat) && !Number.isNaN(lon)) {
                                 hideLocationError();
                                 const panel = $('manualInputPanel');
@@ -713,7 +715,7 @@
                         results.appendChild(li);
                     });
                 } catch (err) {
-                    console.warn('Nominatim zoekfout:', err.message);
+                    console.warn('Open-Meteo zoekfout:', err.message);
                     status.textContent = 'Zoeken mislukt. Probeer het opnieuw.';
                 }
             }
@@ -816,7 +818,7 @@
 
                         searchTimeout = setTimeout(function () {
                             searchLocationByName(query);
-                        }, 1000);
+                        }, 300);
                     });
 
                     locationSearchInput.addEventListener('keydown', function (e) {

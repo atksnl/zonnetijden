@@ -40,6 +40,13 @@
             width: 0px;
             background: transparent;
         }
+        @keyframes spin-reverse {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+        .animate-spin-reverse-reverse {
+            animation: spin-reverse 1s linear infinite;
+        }
     </style>
 </head>
 <body class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
@@ -676,12 +683,12 @@
                     const elapsed = Date.now() - startTime;
                     const minDuration = isManualRefresh ? 700 : 0; // minimaal 0,7s draaien
                     setTimeout(function () {
-                        refreshIcon.classList.remove('animate-spin');
+                        refreshIcon.classList.remove('animate-spin-reverse');
                     }, Math.max(0, minDuration - elapsed));
                 }
 
                 if (isManualRefresh && refreshIcon) {
-                    refreshIcon.classList.add('animate-spin');
+                    refreshIcon.classList.add('animate-spin-reverse');
                 }
 
                 if (!navigator.geolocation) {

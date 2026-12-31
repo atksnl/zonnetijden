@@ -255,18 +255,35 @@
             </div>
         </section>
 
-        <!-- 6. Onderste blok: ZEEWATER (1 volle breedte kaart) -->
-        <section class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-                <svg class="w-6 h-6 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 3-1 3-1M3 15c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 3-1 3-1"></path>
-                </svg>
-                <div class="min-w-0">
-                    <span class="block text-xs font-medium text-slate-300 uppercase tracking-wider truncate">ZEEWATER</span>
-                    <div id="seaTempSub" class="text-[11px] font-medium text-amber-400 truncate">Laden...</div>
+        <!-- 6. Onderste rij met 2 kolommen: BEWOLKING & ZEEWATER -->
+        <section class="grid grid-cols-2 gap-2.5">
+            <!-- Linker kaart: BEWOLKING -->
+            <div class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">BEWOLKING</span>
+                    <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" title="Bewolking" aria-hidden="true">
+                        <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div id="cloudValue" class="text-2xl font-bold tracking-tight text-white tabular-nums truncate">--%</div>
+                    <div id="cloudSub" class="text-[11px] font-medium text-amber-400 mt-1 truncate">Laden...</div>
                 </div>
             </div>
-            <div id="seaTempDisplay" class="text-2xl font-bold tracking-tight text-white tabular-nums shrink-0">-- °C</div>
+
+            <!-- Rechter kaart: ZEEWATER -->
+            <div class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">ZEEWATER</span>
+                    <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 3-1 3-1M3 15c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 3-1 3-1"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div id="seaTempDisplay" class="text-2xl font-bold tracking-tight text-white tabular-nums truncate">-- °C</div>
+                    <div id="seaTempSub" class="text-[11px] font-medium text-amber-400 mt-1 truncate">Laden...</div>
+                </div>
+            </div>
         </section>
 
     </main>
@@ -572,6 +589,14 @@
                 return dirs[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
             }
 
+            function getCloudInfo(pct) {
+                if (pct === 0) return 'Helder';
+                if (pct <= 25) return 'Licht bewolkt';
+                if (pct <= 50) return 'Half bewolkt';
+                if (pct <= 87) return 'Zwaar bewolkt';
+                return 'Geheel bewolkt';
+            }
+
             function getUvInfo(uv) {
                 const yellowCls = 'bg-amber-500/15 text-amber-400 border-amber-500/30';
                 if (uv < 3) return { label: 'Laag', advice: 'Geen bescherming nodig', cls: yellowCls };
@@ -587,7 +612,7 @@
                 try {
                     const url = 'https://api.open-meteo.com/v1/forecast?latitude=' +
                         encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lon) +
-                        '&current=wind_speed_10m,wind_direction_10m,uv_index&wind_speed_unit=kmh&timezone=auto';
+                        '&current=wind_speed_10m,wind_direction_10m,uv_index,cloud_cover&wind_speed_unit=kmh&timezone=auto';
                     const response = await fetchWithTimeout(url, {}, 8000);
                     if (!response.ok) throw new Error('HTTP ' + response.status);
 
@@ -620,12 +645,23 @@
                         setText('uvAdvice', info.advice);
                         uvResult = uv.toFixed(1) + ' (' + info.label + ')';
                     }
+
+                    if (typeof cur.cloud_cover === 'number') {
+                        const pct = Math.round(cur.cloud_cover);
+                        setText('cloudValue', pct + '%');
+                        setText('cloudSub', getCloudInfo(pct));
+                    } else {
+                        setText('cloudValue', '--%');
+                        setText('cloudSub', 'Niet beschikbaar');
+                    }
                 } catch (err) {
                     console.warn('Open-Meteo Weather fout:', err.message);
                     setText('windMain', '-- --');
                     setText('windSub', '-- km/u');
                     setText('uvValue', '--');
                     setText('uvAdvice', err.name === 'AbortError' ? 'Time-out' : 'Niet beschikbaar');
+                    setText('cloudValue', '--%');
+                    setText('cloudSub', err.name === 'AbortError' ? 'Time-out' : 'Niet beschikbaar');
                 }
                 return { wind: windResult, uv: uvResult };
             }

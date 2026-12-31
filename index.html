@@ -207,28 +207,26 @@
         </div>
 
         <!-- 3. Gecombineerd bovenste blok (1 volle breedte kaart) -->
-        <section class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col">
-            <!-- Regel 1: Plaatsnaam & land + tijd + GPS-knop op dezelfde hoogte als de tijd -->
+        <section class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex items-center justify-between gap-2">
+            <!-- Linkerkolom: Plaatsnaam, tijd en datum dicht op elkaar -->
             <div class="flex flex-col min-w-0">
                 <span id="locationNameDisplay" class="text-[11px] font-semibold uppercase tracking-wider text-slate-300 truncate leading-none">LOCATIE BEPALEN...</span>
-                <div class="flex items-center justify-between gap-2 mt-1">
-                    <div id="currentTimeDisplay" class="text-3xl font-bold tracking-tight text-white tabular-nums leading-none">--:--:--</div>
-                    <button id="editCoordsBtn" type="button" title="Locatie zoeken" aria-label="Locatie zoeken" class="h-9 px-3 rounded-xl bg-amber-500 active:bg-amber-400 shadow-sm inline-flex items-center gap-1.5 text-slate-950 text-xs font-semibold transition-colors active:scale-95 shrink-0">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                        </svg>
-                        <span>Locatie</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Regel 2: Datum links, Vandaag + datumselectorknoppen rechts -->
-            <div class="flex items-center justify-between gap-2 -mt-1.5">
-                <label for="datePicker" class="relative flex items-baseline cursor-pointer min-w-0">
+                <div id="currentTimeDisplay" class="text-3xl font-bold tracking-tight text-white tabular-nums leading-none mt-1">--:--:--</div>
+                <label for="datePicker" class="relative flex items-baseline cursor-pointer min-w-0 mt-1.5">
                     <span id="dateDisplayText" class="text-[11px] font-medium text-amber-400 tabular-nums whitespace-nowrap leading-none">-- --</span>
                     <input id="datePicker" type="date" aria-label="Kies een datum" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
                 </label>
+            </div>
+
+            <!-- Rechterkolom: Locatieknop boven, datumselectorknoppen onder -->
+            <div class="flex flex-col items-end gap-2 shrink-0">
+                <button id="editCoordsBtn" type="button" title="Locatie zoeken" aria-label="Locatie zoeken" class="h-9 px-3 rounded-xl bg-amber-500 active:bg-amber-400 shadow-sm inline-flex items-center gap-1.5 text-slate-950 text-xs font-semibold transition-colors active:scale-95 shrink-0">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    <span>Locatie</span>
+                </button>
 
                 <div class="flex items-center gap-1.5 shrink-0">
                     <button id="todayBtn" type="button" class="hidden h-9 px-3 rounded-xl bg-amber-500 active:bg-amber-400 shadow-sm inline-flex items-center justify-center text-slate-950 text-xs font-semibold transition-colors active:scale-95 shrink-0">

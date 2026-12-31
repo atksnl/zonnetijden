@@ -291,6 +291,22 @@
                 if (el) el.textContent = value;
             }
 
+            const regionNames = (typeof Intl !== 'undefined' && typeof Intl.DisplayNames === 'function')
+                ? new Intl.DisplayNames(['nl'], { type: 'region' })
+                : null;
+
+            function resolveCountryName(countryName, countryCode) {
+                if (countryName) return countryName;
+                if (countryCode && regionNames) {
+                    try {
+                        return regionNames.of(String(countryCode).toUpperCase()) || '';
+                    } catch (e) {
+                        return '';
+                    }
+                }
+                return '';
+            }
+
             async function fetchWithTimeout(url, options, timeoutMs) {
                 const controller = new AbortController();
                 const timer = setTimeout(() => controller.abort(), timeoutMs || 8000);
@@ -471,14 +487,14 @@
             async function fetchLocationName(lat, lon) {
                 try {
                     const url = 'https://nominatim.openstreetmap.org/reverse?format=json&lat=' +
-                        encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lon) + '&zoom=10&accept-language=nl';
+                        encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lon) + '&zoom=14&accept-language=nl';
                     const response = await fetchWithTimeout(url, { headers: { 'Accept': 'application/json' } }, 8000);
                     if (!response.ok) throw new Error('HTTP ' + response.status);
 
                     const data = await response.json();
                     const addr = data && data.address ? data.address : {};
-                    const city = addr.city || addr.town || addr.village || addr.municipality || addr.county || '';
-                    const country = addr.country || '';
+                    const city = addr.city || addr.town || addr.village || addr.municipality || addr.suburb || addr.county || addr.island || addr.state || addr.region || '';
+                    const country = resolveCountryName(addr.country, addr.country_code);
 
                     let label = lat.toFixed(2) + '°, ' + lon.toFixed(2) + '°';
                     if (city && country) {
@@ -616,14 +632,18 @@
             // =====================================================================
             // COÖRDINATIE, FOUTMELDINGEN & GEOLOCATIE
             // =====================================================================
-            async function applyCoordinatesAndLoad(lat, lon, save, shouldLog = true) {
+            async function applyCoordinatesAndLoad(lat, lon, save, shouldLog = true, overrideLabel = null) {
                 state.lat = lat;
                 state.lon = lon;
                 if (save) saveCoordsToStorage(lat, lon);
 
+                if (overrideLabel) {
+                    setText('locationNameDisplay', overrideLabel);
+                }
+
                 const sun = updateSunUI();
                 const [locName, weather, seaTemp] = await Promise.all([
-                    fetchLocationName(lat, lon),
+                    overrideLabel ? Promise.resolve(overrideLabel) : fetchLocationName(lat, lon),
                     fetchWeatherAndUV(lat, lon),
                     fetchSeaTemperature(lat, lon)
                 ]);
@@ -713,8 +733,11 @@
                         const btn = document.createElement('button');
                         btn.type = 'button';
                         btn.className = 'w-full text-left px-3 py-2 text-xs text-slate-100 hover:bg-slate-700/70 transition-colors';
-                        const parts = [item.name, item.admin1, item.country].filter(Boolean);
-                        btn.textContent = parts.join(', ');
+                        const countryName = resolveCountryName(item.country, item.country_code);
+                        const parts = [item.name, item.admin1, countryName].filter(Boolean);
+                        const fullLabel = parts.join(', ');
+                        const shortLabel = [item.name, countryName].filter(Boolean).join(', ');
+                        btn.textContent = fullLabel;
                         btn.addEventListener('click', function () {
                             const lat = parseFloat(item.latitude);
                             const lon = parseFloat(item.longitude);
@@ -722,7 +745,7 @@
                                 hideLocationError();
                                 const panel = $('manualInputPanel');
                                 if (panel) panel.classList.add('hidden');
-                                applyCoordinatesAndLoad(lat, lon, true);
+                                applyCoordinatesAndLoad(lat, lon, true, true, shortLabel || fullLabel);
                             }
                         });
                         li.appendChild(btn);

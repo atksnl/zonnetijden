@@ -208,9 +208,12 @@
 
         <!-- 3. Gecombineerd bovenste blok (1 volle breedte kaart) -->
         <section class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col gap-2.5">
-            <!-- Regel 1: Plaatsnaam & land + GPS-knop voor handmatige coördinaten -->
+            <!-- Regel 1: Plaatsnaam & land + tijd + GPS-knop voor handmatige coördinaten -->
             <div class="flex items-center justify-between gap-2">
-                <span id="locationNameDisplay" class="text-[11px] font-semibold uppercase tracking-wider text-slate-300 truncate">LOCATIE BEPALEN...</span>
+                <div class="flex flex-col min-w-0">
+                    <span id="locationNameDisplay" class="text-[11px] font-semibold uppercase tracking-wider text-slate-300 truncate">LOCATIE BEPALEN...</span>
+                    <div id="currentTimeDisplay" class="text-3xl font-bold tracking-tight text-white tabular-nums leading-tight">--:--:--</div>
+                </div>
                 <button id="editCoordsBtn" type="button" title="Locatie zoeken" aria-label="Locatie zoeken" class="h-9 px-3 rounded-xl bg-amber-500 active:bg-amber-400 shadow-sm inline-flex items-center gap-1.5 text-slate-950 text-xs font-semibold transition-colors active:scale-95 shrink-0">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
@@ -220,16 +223,13 @@
                 </button>
             </div>
 
-            <!-- Regel 2: Datum + tijd als één string links, aparte knoppen rechts -->
+            <!-- Regel 2: Datum links, aparte knoppen rechts -->
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
-                    <div class="flex items-baseline gap-2 whitespace-nowrap min-w-0">
-                        <label for="datePicker" class="relative flex items-baseline cursor-pointer">
-                            <span id="dateDisplayText" class="text-lg font-bold tracking-tight text-slate-100 tabular-nums whitespace-nowrap">-- --</span>
-                            <input id="datePicker" type="date" aria-label="Kies een datum" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
-                        </label>
-                        <div id="currentTimeDisplay" class="text-lg font-bold tabular-nums tracking-tight text-white leading-none whitespace-nowrap">--:--:--</div>
-                    </div>
+                    <label for="datePicker" class="relative flex items-baseline cursor-pointer">
+                        <span id="dateDisplayText" class="text-lg font-bold tracking-tight text-slate-100 tabular-nums whitespace-nowrap">-- --</span>
+                        <input id="datePicker" type="date" aria-label="Kies een datum" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                    </label>
                     <button id="todayBtn" type="button" class="hidden px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[9px] font-semibold uppercase tracking-wider hover:bg-amber-500/30 transition-colors shrink-0">
                         Vandaag
                     </button>

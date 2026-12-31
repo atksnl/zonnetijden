@@ -47,6 +47,11 @@
         .animate-spin-reverse {
             animation: spin-reverse 1s linear infinite;
         }
+        input[type="search"]::-webkit-search-cancel-button {
+            -webkit-appearance: none;
+            appearance: none;
+            display: none;
+        }
     </style>
 </head>
 <body class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
@@ -124,7 +129,14 @@
                 </button>
             </div>
             <div class="flex flex-col gap-2">
-                <input id="locationSearchInput" type="search" autocomplete="off" placeholder="Typ een plaatsnaam (bijv. Utrecht)" class="w-full rounded-xl bg-slate-900 border border-slate-600 px-3 py-2 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-500">
+                <div class="relative w-full">
+                    <input id="locationSearchInput" type="search" autocomplete="off" placeholder="Typ een plaatsnaam (bijv. Utrecht)" class="w-full rounded-xl bg-slate-900 border border-slate-600 pl-3 pr-9 py-2 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-500">
+                    <button id="clearSearchBtn" type="button" aria-label="Zoekveld leegmaken" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-amber-400 hover:text-amber-300 p-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
                 <div id="locationSearchStatus" class="hidden text-[11px] text-slate-400 px-1"></div>
                 <ul id="locationSearchResults" class="hidden divide-y divide-slate-700/60 bg-slate-900/80 border border-slate-600/60 rounded-xl overflow-hidden max-h-56 overflow-y-auto"></ul>
                 <div class="flex items-center justify-between pt-1 text-[11px]">
@@ -663,6 +675,8 @@
                         input.value = '';
                         input.focus();
                     }
+                    const clearBtn = $('clearSearchBtn');
+                    if (clearBtn) clearBtn.classList.add('hidden');
                 } else {
                     clearTimeout(searchTimeout);
                 }
@@ -797,9 +811,32 @@
                 if (closeManualBtn) closeManualBtn.addEventListener('click', toggleManualInput);
 
                 const locationSearchInput = $('locationSearchInput');
+                const clearSearchBtn = $('clearSearchBtn');
+                if (clearSearchBtn && locationSearchInput) {
+                    clearSearchBtn.addEventListener('click', function () {
+                        clearTimeout(searchTimeout);
+                        locationSearchInput.value = '';
+                        clearSearchBtn.classList.add('hidden');
+                        const status = $('locationSearchStatus');
+                        const results = $('locationSearchResults');
+                        if (status) {
+                            status.textContent = '';
+                            status.classList.add('hidden');
+                        }
+                        if (results) {
+                            results.innerHTML = '';
+                            results.classList.add('hidden');
+                        }
+                        locationSearchInput.focus();
+                    });
+                }
+
                 if (locationSearchInput) {
                     locationSearchInput.addEventListener('input', function () {
                         clearTimeout(searchTimeout);
+                        if (clearSearchBtn) {
+                            clearSearchBtn.classList.toggle('hidden', locationSearchInput.value.length === 0);
+                        }
                         const query = locationSearchInput.value.trim();
                         const status = $('locationSearchStatus');
                         const results = $('locationSearchResults');

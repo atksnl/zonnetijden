@@ -81,13 +81,14 @@
             </div>
 
             <div class="flex items-center gap-1.5">
-                <!-- Knop voor handmatige coördinaten -->
-                <button id="editCoordsBtn" type="button" title="Handmatige coördinaten" aria-label="Handmatige coördinaten" class="w-9 h-9 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 flex items-center justify-center text-amber-400 hover:text-amber-300 transition-colors active:scale-95">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                <!-- Knop naar Historie -->
+                <a href="historie.html" title="Historie" aria-label="Historie" class="w-9 h-9 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 flex items-center justify-center text-amber-400 hover:text-amber-300 transition-colors active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                        <path d="M3 3v5h5" />
+                        <path d="M12 7v5l4 2" />
                     </svg>
-                </button>
+                </a>
                 <!-- Ververs knop -->
                 <button id="refreshBtn" type="button" title="Verversen" aria-label="Verversen" class="w-9 h-9 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 flex items-center justify-center text-amber-400 hover:text-amber-300 transition-colors active:scale-95">
                     <svg id="refreshIcon" class="w-4 h-4 transition-transform duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
@@ -106,53 +107,46 @@
                 <div class="flex-1 min-w-0">
                     <p id="locationAlertText" class="font-medium text-rose-100">Locatietoegang is geweigerd.</p>
                     <button id="alertManualBtn" type="button" class="mt-1 font-semibold text-amber-400 hover:text-amber-300 underline underline-offset-2">
-                        Handmatige coördinaten invoeren
+                        Plaatsnaam zoeken
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- Modal / paneel voor handmatige coördinaten -->
+        <!-- Modal / paneel voor plaatsnaam zoeken -->
         <div id="manualInputPanel" class="hidden bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0">
             <div class="flex items-center justify-between mb-2.5">
-                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-200">Handmatige coördinaten</h2>
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-200">Locatie zoeken</h2>
                 <button id="closeManualBtn" type="button" aria-label="Sluiten" class="text-amber-400 hover:text-amber-300 p-1">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
                 </button>
             </div>
-            <form id="manualCoordsForm" class="grid grid-cols-2 gap-2.5">
-                <div>
-                    <label for="manualLat" class="block text-[11px] font-medium text-slate-300 mb-1">Breedtegraad (Lat)</label>
-                    <input id="manualLat" type="number" step="any" min="-90" max="90" required placeholder="bijv. 52.3676" class="w-full rounded-xl bg-slate-900 border border-slate-600 px-3 py-1.5 text-sm text-white focus:outline-none focus:border-amber-500">
-                </div>
-                <div>
-                    <label for="manualLon" class="block text-[11px] font-medium text-slate-300 mb-1">Lengtegraad (Lon)</label>
-                    <input id="manualLon" type="number" step="any" min="-180" max="180" required placeholder="bijv. 4.9041" class="w-full rounded-xl bg-slate-900 border border-slate-600 px-3 py-1.5 text-sm text-white focus:outline-none focus:border-amber-500">
-                </div>
-                <div class="col-span-2 flex items-center justify-between pt-1">
-                    <div class="flex gap-3 text-[11px]">
+            <div class="flex flex-col gap-2">
+                <input id="locationSearchInput" type="search" autocomplete="off" placeholder="Typ een plaatsnaam (bijv. Utrecht)" class="w-full rounded-xl bg-slate-900 border border-slate-600 px-3 py-2 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-500">
+                <div id="locationSearchStatus" class="hidden text-[11px] text-slate-400 px-1"></div>
+                <ul id="locationSearchResults" class="hidden divide-y divide-slate-700/60 bg-slate-900/80 border border-slate-600/60 rounded-xl overflow-hidden max-h-56 overflow-y-auto"></ul>
+                <div class="flex items-center justify-between pt-1 text-[11px]">
+                    <div class="flex gap-3">
                         <button id="presetAmsBtn" type="button" class="text-slate-300 hover:text-amber-400 transition-colors">Amsterdam</button>
                         <button id="presetTenBtn" type="button" class="text-slate-300 hover:text-amber-400 transition-colors">Tenerife</button>
                     </div>
-                    <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold transition-colors active:scale-95">
-                        Toepassen
-                    </button>
                 </div>
-            </form>
+            </div>
         </div>
 
         <!-- 3. Gecombineerd bovenste blok (1 volle breedte kaart) -->
         <section class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col gap-2.5">
-            <!-- Regel 1: Plaatsnaam & land + subtiel geel klok-icoontje -->
+            <!-- Regel 1: Plaatsnaam & land + GPS-knop voor handmatige coördinaten -->
             <div class="flex items-center justify-between gap-2">
                 <span id="locationNameDisplay" class="text-[11px] font-semibold uppercase tracking-wider text-slate-300 truncate">LOCATIE BEPALEN...</span>
-                <div class="w-6 h-6 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
-                    <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                <button id="editCoordsBtn" type="button" title="Locatie zoeken" aria-label="Locatie zoeken" class="w-7 h-7 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 flex items-center justify-center text-amber-400 hover:text-amber-300 transition-colors active:scale-95 shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
                     </svg>
-                </div>
+                </button>
             </div>
 
             <!-- Regel 2: Actuele live tijd -->
@@ -265,13 +259,6 @@
             </div>
             <div id="seaTempDisplay" class="text-2xl font-bold tracking-tight text-white tabular-nums shrink-0">-- °C</div>
         </section>
-
-        <!-- 7. Link naar Historie pagina -->
-        <footer class="pt-1 pb-1 text-center">
-            <a href="historie.html" class="inline-flex items-center gap-1.5 text-xs font-medium text-amber-400 hover:text-amber-300 underline underline-offset-4 transition-colors">
-                Historie
-            </a>
-        </footer>
 
     </main>
 
@@ -662,15 +649,80 @@
                 if (el) el.classList.add('hidden');
             }
 
+            let searchTimeout = null;
+
             function toggleManualInput() {
                 const panel = $('manualInputPanel');
                 if (!panel) return;
                 panel.classList.toggle('hidden');
                 if (!panel.classList.contains('hidden')) {
-                    const latIn = $('manualLat');
-                    const lonIn = $('manualLon');
-                    if (latIn) latIn.value = state.lat.toFixed(4);
-                    if (lonIn) lonIn.value = state.lon.toFixed(4);
+                    const input = $('locationSearchInput');
+                    const status = $('locationSearchStatus');
+                    const results = $('locationSearchResults');
+                    if (status) {
+                        status.textContent = '';
+                        status.classList.add('hidden');
+                    }
+                    if (results) {
+                        results.innerHTML = '';
+                        results.classList.add('hidden');
+                    }
+                    if (input) {
+                        input.value = '';
+                        input.focus();
+                    }
+                } else {
+                    clearTimeout(searchTimeout);
+                }
+            }
+
+            async function searchLocationByName(query) {
+                const status = $('locationSearchStatus');
+                const results = $('locationSearchResults');
+                if (!status || !results) return;
+
+                status.textContent = 'Zoeken...';
+                status.classList.remove('hidden');
+                results.innerHTML = '';
+                results.classList.add('hidden');
+
+                try {
+                    const url = 'https://nominatim.openstreetmap.org/search?format=json&q=' +
+                        encodeURIComponent(query) + '&limit=5&accept-language=nl';
+                    const response = await fetchWithTimeout(url, { headers: { 'Accept': 'application/json' } }, 8000);
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+
+                    const data = await response.json();
+                    if (!Array.isArray(data) || data.length === 0) {
+                        status.textContent = 'Geen resultaten gevonden.';
+                        return;
+                    }
+
+                    status.classList.add('hidden');
+                    results.classList.remove('hidden');
+
+                    data.forEach(function (item) {
+                        const li = document.createElement('li');
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'w-full text-left px-3 py-2 text-xs text-slate-100 hover:bg-slate-700/70 transition-colors';
+                        btn.textContent = item.display_name;
+                        btn.addEventListener('click', function () {
+                            const lat = parseFloat(item.lat);
+                            const lon = parseFloat(item.lon);
+                            if (!Number.isNaN(lat) && !Number.isNaN(lon)) {
+                                hideLocationError();
+                                const panel = $('manualInputPanel');
+                                if (panel) panel.classList.add('hidden');
+                                applyCoordinatesAndLoad(lat, lon, true);
+                            }
+                        });
+                        li.appendChild(btn);
+                        results.appendChild(li);
+                    });
+                } catch (err) {
+                    console.warn('Nominatim zoekfout:', err.message);
+                    status.textContent = 'Zoeken mislukt. Probeer het opnieuw.';
                 }
             }
 
@@ -750,40 +802,60 @@
                 const closeManualBtn = $('closeManualBtn');
                 if (closeManualBtn) closeManualBtn.addEventListener('click', toggleManualInput);
 
+                const locationSearchInput = $('locationSearchInput');
+                if (locationSearchInput) {
+                    locationSearchInput.addEventListener('input', function () {
+                        clearTimeout(searchTimeout);
+                        const query = locationSearchInput.value.trim();
+                        const status = $('locationSearchStatus');
+                        const results = $('locationSearchResults');
+
+                        if (query.length < 2) {
+                            if (status) {
+                                status.textContent = '';
+                                status.classList.add('hidden');
+                            }
+                            if (results) {
+                                results.innerHTML = '';
+                                results.classList.add('hidden');
+                            }
+                            return;
+                        }
+
+                        searchTimeout = setTimeout(function () {
+                            searchLocationByName(query);
+                        }, 1000);
+                    });
+
+                    locationSearchInput.addEventListener('keydown', function (e) {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            clearTimeout(searchTimeout);
+                            const query = locationSearchInput.value.trim();
+                            if (query.length >= 2) {
+                                searchLocationByName(query);
+                            }
+                        }
+                    });
+                }
+
                 const presetAmsBtn = $('presetAmsBtn');
                 if (presetAmsBtn) {
                     presetAmsBtn.addEventListener('click', function () {
-                        const latIn = $('manualLat');
-                        const lonIn = $('manualLon');
-                        if (latIn) latIn.value = '52.3676';
-                        if (lonIn) lonIn.value = '4.9041';
+                        hideLocationError();
+                        const panel = $('manualInputPanel');
+                        if (panel) panel.classList.add('hidden');
+                        applyCoordinatesAndLoad(52.3676, 4.9041, true);
                     });
                 }
 
                 const presetTenBtn = $('presetTenBtn');
                 if (presetTenBtn) {
                     presetTenBtn.addEventListener('click', function () {
-                        const latIn = $('manualLat');
-                        const lonIn = $('manualLon');
-                        if (latIn) latIn.value = '28.2950';
-                        if (lonIn) lonIn.value = '-16.8150';
-                    });
-                }
-
-                const manualCoordsForm = $('manualCoordsForm');
-                if (manualCoordsForm) {
-                    manualCoordsForm.addEventListener('submit', function (e) {
-                        e.preventDefault();
-                        const latIn = $('manualLat');
-                        const lonIn = $('manualLon');
-                        const lat = latIn ? parseFloat(latIn.value) : NaN;
-                        const lon = lonIn ? parseFloat(lonIn.value) : NaN;
-                        if (!Number.isNaN(lat) && !Number.isNaN(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180) {
-                            hideLocationError();
-                            const panel = $('manualInputPanel');
-                            if (panel) panel.classList.add('hidden');
-                            applyCoordinatesAndLoad(lat, lon, true);
-                        }
+                        hideLocationError();
+                        const panel = $('manualInputPanel');
+                        if (panel) panel.classList.add('hidden');
+                        applyCoordinatesAndLoad(28.2950, -16.8150, true);
                     });
                 }
 

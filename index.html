@@ -234,7 +234,7 @@
             <div class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2 mb-2">
                     <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">ZONKRACHT</span>
-                    <span id="uvBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-700 text-slate-200 border border-slate-500 shrink-0">--</span>
+                    <span id="uvBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">--</span>
                 </div>
                 <div>
                     <div id="uvValue" class="text-2xl font-bold tracking-tight text-white tabular-nums">UV --</div>
@@ -490,11 +490,12 @@
             }
 
             function getUvInfo(uv) {
-                if (uv < 3) return { label: 'Laag', advice: 'Geen bescherming nodig', cls: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' };
-                if (uv < 6) return { label: 'Matig', advice: 'Smeer je in (SPF 30)', cls: 'bg-yellow-500/15 text-yellow-400 border-yellow-500/30' };
-                if (uv < 8) return { label: 'Hoog', advice: 'Zoek schaduw rond middag', cls: 'bg-orange-500/15 text-orange-400 border-orange-500/30' };
-                if (uv < 11) return { label: 'Zeer hoog', advice: 'Blijf uit de felle zon', cls: 'bg-rose-500/15 text-rose-400 border-rose-500/30' };
-                return { label: 'Extreem', advice: 'Vermijd directe zon', cls: 'bg-purple-500/15 text-purple-400 border-purple-500/30' };
+                const yellowCls = 'bg-amber-500/15 text-amber-400 border-amber-500/30';
+                if (uv < 3) return { label: 'Laag', advice: 'Geen bescherming nodig', cls: yellowCls };
+                if (uv < 6) return { label: 'Matig', advice: 'Smeer je in (SPF 30)', cls: yellowCls };
+                if (uv < 8) return { label: 'Hoog', advice: 'Zoek schaduw rond middag', cls: yellowCls };
+                if (uv < 11) return { label: 'Zeer hoog', advice: 'Blijf uit de felle zon', cls: yellowCls };
+                return { label: 'Extreem', advice: 'Vermijd directe zon', cls: yellowCls };
             }
 
             async function fetchWeatherAndUV(lat, lon) {

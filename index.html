@@ -52,37 +52,62 @@
             appearance: none;
             display: none;
         }
-        @keyframes sun-rise-anim {
-            0% { transform: translateY(3px) scale(0.85); opacity: 0.7; }
-            60% { transform: translateY(-1px) scale(1.05); opacity: 1; }
-            100% { transform: translateY(0) scale(1); opacity: 1; }
+        /* 1. Zonnetje komt op van achter de horizon */
+        @keyframes sun-rise-horizon {
+            0% { transform: translateY(13px); }
+            100% { transform: translateY(0); }
         }
-        @keyframes moon-phase-anim {
-            0% { transform: rotate(-28deg) scale(0.85); opacity: 0.65; }
-            55% { transform: rotate(12deg) scale(1.08); opacity: 1; }
-            100% { transform: rotate(0deg) scale(1); opacity: 1; }
+        .anim-sun-body {
+            animation: sun-rise-horizon 2.2s ease-out both;
         }
-        @keyframes uv-grow-anim {
-            0% { transform: scale(0.6); opacity: 0.6; }
-            60% { transform: scale(1.18); opacity: 1; }
-            100% { transform: scale(1); opacity: 1; }
+
+        /* 2. Maan krimpt van driekwart naar een kwart */
+        @keyframes moon-shadow-shrink {
+            0% { transform: translateX(13px); }
+            100% { transform: translateX(0px); }
         }
-        @keyframes cloud-drift-anim {
-            0% { transform: translateX(-8px); opacity: 0.4; }
-            50% { transform: translateX(3px); opacity: 1; }
+        .anim-moon-shadow {
+            animation: moon-shadow-shrink 2.4s ease-in-out both;
+        }
+
+        /* 3. UV-rand gaat van stippellijn naar volledig gesloten lijn */
+        @keyframes uv-border-close {
+            0% { stroke-dasharray: 4 5; stroke-dashoffset: 36; }
+            70% { stroke-dasharray: 18 2; stroke-dashoffset: 8; }
+            100% { stroke-dasharray: 84 0; stroke-dashoffset: 0; }
+        }
+        .anim-uv-border {
+            animation: uv-border-close 2.2s ease-out both;
+        }
+
+        /* 4. Wolk verdwijnt volledig rechts uit beeld en komt links weer binnen */
+        @keyframes cloud-wrap-around {
+            0% { transform: translateX(0); opacity: 1; }
+            42% { transform: translateX(28px); opacity: 1; }
+            43% { transform: translateX(28px); opacity: 0; }
+            44% { transform: translateX(-28px); opacity: 0; }
+            45% { transform: translateX(-28px); opacity: 1; }
             100% { transform: translateX(0); opacity: 1; }
         }
-        @keyframes wave-motion-anim {
-            0% { transform: translateX(-4px) translateY(1px); }
-            33% { transform: translateX(3px) translateY(-1.5px); }
-            66% { transform: translateX(-2px) translateY(1px); }
-            100% { transform: translateX(0) translateY(0); }
+        .anim-cloud-wrap {
+            animation: cloud-wrap-around 3.2s ease-in-out both;
         }
-        .anim-sunrise { animation: sun-rise-anim 1.1s ease-out both; }
-        .anim-moon { animation: moon-phase-anim 1.2s ease-out both; }
-        .anim-uv { animation: uv-grow-anim 1s ease-out both; transform-origin: center; }
-        .anim-cloud { animation: cloud-drift-anim 1.4s ease-out both; }
-        .anim-wave { animation: wave-motion-anim 1.3s ease-in-out both; }
+
+        /* 5. Zeewater dat echt golft (voortrollende golf) */
+        @keyframes wave-scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-14px); }
+        }
+        @keyframes wave-scroll-slow {
+            0% { transform: translateX(-14px); }
+            100% { transform: translateX(0); }
+        }
+        .anim-wave-top {
+            animation: wave-scroll 2.2s linear 1;
+        }
+        .anim-wave-bottom {
+            animation: wave-scroll-slow 2.6s linear 1;
+        }
     </style>
 </head>
 <body class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
@@ -229,8 +254,19 @@
             <div class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2 mb-2 overflow-hidden">
                     <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">ZON OP</span>
-                    <svg class="w-5 h-5 text-amber-400 shrink-0 anim-sunrise" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    <svg class="w-5 h-5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <defs>
+                            <clipPath id="horizon-clip">
+                                <rect x="0" y="0" width="24" height="17"></rect>
+                            </clipPath>
+                        </defs>
+                        <g clip-path="url(#horizon-clip)">
+                            <g class="anim-sun-body">
+                                <circle cx="12" cy="14" r="4"></circle>
+                                <path d="M12 4v2.5M4.93 7.93l1.77 1.77M19.07 7.93l-1.77 1.77M3 14h2M19 14h2"></path>
+                            </g>
+                        </g>
+                        <line x1="2" y1="17" x2="22" y2="17"></line>
                     </svg>
                 </div>
                 <div>
@@ -243,8 +279,14 @@
             <div class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2 mb-2">
                     <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">ZON ONDER</span>
-                    <svg class="w-5 h-5 text-amber-400 shrink-0 anim-moon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                    <svg class="w-5 h-5 text-amber-400 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                        <defs>
+                            <mask id="moon-phase-mask">
+                                <rect x="0" y="0" width="24" height="24" fill="white"></rect>
+                                <circle class="anim-moon-shadow" cx="15" cy="9" r="7.5" fill="black"></circle>
+                            </mask>
+                        </defs>
+                        <circle cx="12" cy="12" r="8" fill="currentColor" mask="url(#moon-phase-mask)"></circle>
                     </svg>
                 </div>
                 <div>
@@ -274,8 +316,8 @@
             <div class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2 mb-2">
                     <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">ZONKRACHT</span>
-                    <svg class="w-6 h-5 text-amber-400 shrink-0 anim-uv" viewBox="0 0 26 20" fill="none" xmlns="http://www.w3.org/2000/svg" title="Zonkracht (UV)" aria-hidden="true">
-                        <rect x="1" y="1" width="24" height="18" rx="4" stroke="currentColor" stroke-width="2"></rect>
+                    <svg class="w-6 h-5 text-amber-400 shrink-0" viewBox="0 0 26 20" fill="none" xmlns="http://www.w3.org/2000/svg" title="Zonkracht (UV)" aria-hidden="true">
+                        <rect class="anim-uv-border" x="1" y="1" width="24" height="18" rx="4" stroke="currentColor" stroke-width="2"></rect>
                         <text x="13" y="14" text-anchor="middle" fill="currentColor" font-size="10.5" font-weight="800" font-family="Inter, sans-serif">UV</text>
                     </svg>
                 </div>
@@ -292,8 +334,10 @@
             <div class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2 mb-2 overflow-hidden">
                     <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">BEWOLKING</span>
-                    <svg class="w-5 h-5 text-amber-400 shrink-0 anim-cloud" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" title="Bewolking" aria-hidden="true">
-                        <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
+                    <svg class="w-6 h-5 text-amber-400 shrink-0 overflow-hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" title="Bewolking" aria-hidden="true">
+                        <g class="anim-cloud-wrap">
+                            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
+                        </g>
                     </svg>
                 </div>
                 <div>
@@ -306,8 +350,16 @@
             <div class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2 mb-2 overflow-hidden">
                     <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">ZEEWATER</span>
-                    <svg class="w-5 h-5 text-amber-400 shrink-0 anim-wave" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 3-1 3-1M3 15c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 3-1 3-1"></path>
+                    <svg class="w-6 h-5 text-amber-400 shrink-0 overflow-hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <defs>
+                            <clipPath id="wave-clip">
+                                <rect x="1" y="2" width="22" height="20"></rect>
+                            </clipPath>
+                        </defs>
+                        <g clip-path="url(#wave-clip)">
+                            <path class="anim-wave-top" d="M-12 9c2.3-2.5 4.7-2.5 7 0s4.7 2.5 7 0 4.7-2.5 7 0 4.7 2.5 7 0 4.7-2.5 7 0 4.7 2.5 7 0"></path>
+                            <path class="anim-wave-bottom" d="M-12 15c2.3-2.5 4.7-2.5 7 0s4.7 2.5 7 0 4.7-2.5 7 0 4.7 2.5 7 0 4.7-2.5 7 0 4.7 2.5 7 0"></path>
+                        </g>
                     </svg>
                 </div>
                 <div>

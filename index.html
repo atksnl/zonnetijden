@@ -865,9 +865,10 @@
                         const dir = degreesToCompass(deg);
 
                         const bftDesc = beaufortDescription(bft);
-                        setText('windMain', dir + ' ' + bft + (bftDesc ? ' ' + bftDesc : ''));
+                        const windLabel = bftDesc ? bftDesc.charAt(0).toUpperCase() + bftDesc.slice(1) : '';
+                        setText('windMain', (windLabel ? windLabel + ' ' : '') + dir + ' ' + bft);
                         setText('windSub', spd + ' km/u');
-                        windResult = dir + ' ' + bft + (bftDesc ? ' ' + bftDesc : '') + ' (' + spd + ' km/u)';
+                        windResult = (windLabel ? windLabel + ' ' : '') + dir + ' ' + bft + ' (' + spd + ' km/u)';
 
                         const arrow = $('windArrow');
                         if (arrow) arrow.style.transform = 'rotate(' + ((deg + 180) % 360) + 'deg)';
@@ -877,9 +878,10 @@
                         const uv = cur.uv_index;
                         const info = getUvInfo(uv);
                         const uvFormatted = uv.toFixed(1).replace('.', ',');
-                        setText('uvValue', uvFormatted + ' ' + info.label);
+                        const uvLabel = info.label.charAt(0).toUpperCase() + info.label.slice(1);
+                        setText('uvValue', uvLabel + ' ' + uvFormatted);
                         setText('uvAdvice', info.advice);
-                        uvResult = uvFormatted + ' (' + info.label + ')';
+                        uvResult = uvLabel + ' (' + uvFormatted + ')';
                     }
 
                     if (typeof cur.cloud_cover === 'number') {

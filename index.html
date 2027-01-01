@@ -880,9 +880,9 @@
                         const info = getUvInfo(uv);
                         const uvFormatted = uv.toFixed(1).replace('.', ',');
                         const uvLabel = info.label.charAt(0).toUpperCase() + info.label.slice(1);
-                        setText('uvValue', uvLabel + ' (' + uvFormatted + ')');
+                        setText('uvValue', uvLabel);
                         setText('uvAdvice', info.advice);
-                        uvResult = uvLabel + ' (' + uvFormatted + ')';
+                        uvResult = uvLabel;
                     } else {
                         setText('uvValue', '--');
                         setText('uvAdvice', 'Niet beschikbaar');

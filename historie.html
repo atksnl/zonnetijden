@@ -194,9 +194,9 @@
                         item.zonOnder || '-',
                         (item.temperatuur || '-').replace(/\s*\(gevoel[^)]*\)/i, '').trim(),
                         (item.wind || '-').replace(/\s*\(\d+\s*km\/u\)/i, '').trim(),
-                        item.bewolking || '-',
-                        item.regen || '-',
-                        (item.zonkracht || '-').replace(/(\d)\.(\d)/, '$1,$2'),
+                        (item.bewolking || '-').replace(/\s*\([^)]*\)/g, '').trim(),
+                        (item.regen || '-').replace(/\s*\([^)]*\)/g, '').trim(),
+                        (item.zonkracht || '-').replace(/\s*\([^)]*\)/g, '').trim(),
                         item.zeewater || '-'
                     ];
 

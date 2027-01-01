@@ -847,12 +847,13 @@
                     setText('locationNameDisplay', overrideLabel);
                 }
 
-                const sun = updateSunUI();
                 const [locName, weather, seaTemp] = await Promise.all([
                     overrideLabel ? Promise.resolve(overrideLabel) : fetchLocationName(lat, lon),
                     fetchWeatherAndUV(lat, lon),
                     fetchSeaTemperature(lat, lon)
                 ]);
+
+                const sun = updateSunUI();
 
                 if (shouldLog) {
                     const now = new Date();

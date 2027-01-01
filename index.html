@@ -382,6 +382,7 @@
             const DEFAULT_LAT = 52.3676;
             const DEFAULT_LON = 4.9041;
             const STORAGE_KEY = 'zonnetijden_last_coords_v1';
+            const SESSION_MANUAL_KEY = 'zonnetijden_manual_coords_session_v1';
             const HISTORY_KEY = 'zonnetijden_historie_v1';
             const DAY_CODES = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
 
@@ -429,10 +430,29 @@
 
             function saveCoordsToStorage(lat, lon, isManual) {
                 try {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify({ lat: lat, lon: lon, isManual: Boolean(isManual) }));
+                    if (isManual) {
+                        sessionStorage.setItem(SESSION_MANUAL_KEY, JSON.stringify({ lat: lat, lon: lon }));
+                    } else {
+                        sessionStorage.removeItem(SESSION_MANUAL_KEY);
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify({ lat: lat, lon: lon }));
+                    }
                 } catch (e) {
-                    // localStorage niet beschikbaar
+                    // storage niet beschikbaar
                 }
+            }
+
+            function loadManualCoordsFromSession() {
+                try {
+                    const raw = sessionStorage.getItem(SESSION_MANUAL_KEY);
+                    if (!raw) return null;
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed.lat === 'number' && typeof parsed.lon === 'number') {
+                        return parsed;
+                    }
+                } catch (e) {
+                    return null;
+                }
+                return null;
             }
 
             function loadCoordsFromStorage() {
@@ -1187,14 +1207,16 @@
                     });
                 }
 
-                const saved = loadCoordsFromStorage();
-                if (saved) {
-                    applyCoordinatesAndLoad(saved.lat, saved.lon, false, false);
-                    if (!saved.isManual) {
-                        requestLocation(false);
-                    }
+                const sessionManual = loadManualCoordsFromSession();
+                if (sessionManual) {
+                    applyCoordinatesAndLoad(sessionManual.lat, sessionManual.lon, false, false);
                 } else {
-                    applyCoordinatesAndLoad(DEFAULT_LAT, DEFAULT_LON, false, false);
+                    const saved = loadCoordsFromStorage();
+                    if (saved) {
+                        applyCoordinatesAndLoad(saved.lat, saved.lon, false, false);
+                    } else {
+                        applyCoordinatesAndLoad(DEFAULT_LAT, DEFAULT_LON, false, false);
+                    }
                     requestLocation(false);
                 }
             });

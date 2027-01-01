@@ -825,7 +825,7 @@
                 try {
                     const url = 'https://api.open-meteo.com/v1/forecast?latitude=' +
                         encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lon) +
-                        '&current=temperature_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,uv_index,cloud_cover,precipitation,precipitation_probability&wind_speed_unit=kmh&models=icon_seamless&timezone=auto';
+                        '&current=temperature_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,uv_index,cloud_cover,precipitation,precipitation_probability&wind_speed_unit=kmh&timezone=auto';
                     const response = await fetchWithTimeout(url, {}, 8000);
                     if (!response.ok) throw new Error('HTTP ' + response.status);
 
@@ -882,6 +882,9 @@
                         setText('uvValue', uvLabel + ' (' + uvFormatted + ')');
                         setText('uvAdvice', info.advice);
                         uvResult = uvLabel + ' (' + uvFormatted + ')';
+                    } else {
+                        setText('uvValue', '--');
+                        setText('uvAdvice', 'Niet beschikbaar');
                     }
 
                     if (typeof cur.cloud_cover === 'number') {

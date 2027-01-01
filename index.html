@@ -300,23 +300,23 @@
             </div>
         </section>
 
-        <!-- 4b. Temperatuur (tussen ZON ONDER en WIND) -->
-        <section class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
-            <div class="flex items-center justify-between gap-2 mb-1">
-                <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">TEMPERATUUR</span>
-                <svg class="w-5 h-5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
-                </svg>
-            </div>
-            <div>
-                <div id="tempValue" class="text-2xl font-bold tracking-tight text-white tabular-nums leading-tight truncate">-- °C</div>
-                <div id="tempSub" class="text-[11px] font-medium text-amber-400 mt-1 truncate">Gevoelstemperatuur -- °C</div>
-            </div>
-        </section>
-
-        <!-- 5. Rij met 2 kolommen: WIND & UV-INDEX -->
+        <!-- 5. Grid met 2 kolommen: TEMPERATUUR, WIND, ZONKRACHT, BEWOLKING, ZEEWATER -->
         <section class="grid grid-cols-2 gap-2.5">
-            <!-- Linker kaart: WIND -->
+            <!-- Kaart 1: TEMPERATUUR -->
+            <div class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">TEMPERATUUR</span>
+                    <svg class="w-5 h-5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div id="tempValue" class="text-2xl font-bold tracking-tight text-white tabular-nums leading-tight truncate">-- °C</div>
+                    <div id="tempSub" class="text-[11px] font-medium text-amber-400 mt-1 truncate">Gevoelstemperatuur -- °C</div>
+                </div>
+            </div>
+
+            <!-- Kaart 2: WIND -->
             <div class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2 mb-1">
                     <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">WIND</span>
@@ -330,7 +330,7 @@
                 </div>
             </div>
 
-            <!-- Rechter kaart: ZONKRACHT -->
+            <!-- Kaart 3: ZONKRACHT -->
             <div class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2 mb-1">
                     <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">ZONKRACHT</span>
@@ -344,11 +344,8 @@
                     <div id="uvAdvice" class="text-[11px] font-medium text-amber-400 mt-1 truncate">Laden...</div>
                 </div>
             </div>
-        </section>
 
-        <!-- 6. Onderste rij met 2 kolommen: BEWOLKING & ZEEWATER -->
-        <section class="grid grid-cols-2 gap-2.5">
-            <!-- Linker kaart: BEWOLKING -->
+            <!-- Kaart 4: BEWOLKING -->
             <div class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2 mb-1 overflow-hidden">
                     <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">BEWOLKING</span>
@@ -364,7 +361,7 @@
                 </div>
             </div>
 
-            <!-- Rechter kaart: ZEEWATER -->
+            <!-- Kaart 5: ZEEWATER -->
             <div class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2 mb-1 overflow-hidden">
                     <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">ZEEWATER</span>

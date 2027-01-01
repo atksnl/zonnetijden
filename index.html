@@ -1181,8 +1181,9 @@
                     applyCoordinatesAndLoad(saved.lat, saved.lon, false, false);
                 } else {
                     applyCoordinatesAndLoad(DEFAULT_LAT, DEFAULT_LON, false, false);
-                    requestLocation(false);
                 }
+
+                requestLocation(false);
             });
         })();
     </script>

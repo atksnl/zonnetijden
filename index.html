@@ -251,7 +251,7 @@
             </div>
 
             <!-- Inklapbaar zoekveld onderaan het locatieblok -->
-            <div id="manualInputPanel" class="hidden flex flex-col gap-2 pt-2 border-t border-slate-700/60">
+            <div id="manualInputPanel" class="hidden flex flex-col gap-2">
                 <div class="flex items-center gap-2">
                     <div class="relative flex-1 min-w-0">
                         <input id="locationSearchInput" type="search" autocomplete="off" placeholder="Typ een plaatsnaam" class="w-full rounded-xl bg-slate-900 border border-slate-600 pl-3 pr-9 py-2 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-500">
@@ -1272,18 +1272,37 @@
                 let calViewMonth = state.selectedDate.getMonth();
                 const MONTH_NAMES = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
 
+                let calendarHistoryPushed = false;
+
                 function openCalendar() {
                     calViewYear = state.selectedDate.getFullYear();
                     calViewMonth = state.selectedDate.getMonth();
                     renderCalendar();
                     const modal = $('customCalendarModal');
                     if (modal) modal.classList.remove('hidden');
+                    if (!calendarHistoryPushed) {
+                        history.pushState({ calendarOpen: true }, '');
+                        calendarHistoryPushed = true;
+                    }
                 }
 
-                function closeCalendar() {
+                function closeCalendar(fromPopState) {
                     const modal = $('customCalendarModal');
                     if (modal) modal.classList.add('hidden');
+                    if (calendarHistoryPushed) {
+                        calendarHistoryPushed = false;
+                        if (!fromPopState && history.state && history.state.calendarOpen) {
+                            history.back();
+                        }
+                    }
                 }
+
+                window.addEventListener('popstate', function () {
+                    const modal = $('customCalendarModal');
+                    if (modal && !modal.classList.contains('hidden')) {
+                        closeCalendar(true);
+                    }
+                });
 
                 function renderCalendar() {
                     setText('calMonthYearLabel', MONTH_NAMES[calViewMonth] + ' ' + calViewYear);
@@ -1301,7 +1320,9 @@
                     const selD = state.selectedDate.getDate();
 
                     for (let i = 0; i < startOffset; i++) {
-                        grid.appendChild(document.createElement('div'));
+                        const spacer = document.createElement('div');
+                        spacer.className = 'h-9 w-full';
+                        grid.appendChild(spacer);
                     }
 
                     for (let day = 1; day <= daysInMonth; day++) {
@@ -1329,6 +1350,13 @@
                             closeCalendar();
                         });
                         grid.appendChild(btn);
+                    }
+
+                    const remainingCells = 42 - (startOffset + daysInMonth);
+                    for (let i = 0; i < remainingCells; i++) {
+                        const spacer = document.createElement('div');
+                        spacer.className = 'h-9 w-full';
+                        grid.appendChild(spacer);
                     }
                 }
 
@@ -1408,13 +1436,13 @@
     <div id="customCalendarModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
         <div class="w-full max-w-xs bg-slate-800 border border-slate-600/80 rounded-2xl p-4 shadow-2xl">
             <div class="flex items-center justify-between mb-3">
-                <button id="calPrevMonthBtn" type="button" title="Vorige maand" aria-label="Vorige maand" class="w-8 h-8 rounded-xl bg-slate-700/80 active:bg-amber-500 active:text-slate-950 flex items-center justify-center text-slate-200 transition-colors">
+                <button id="calPrevMonthBtn" type="button" title="Vorige maand" aria-label="Vorige maand" class="w-7 h-7 rounded-xl bg-amber-500 active:bg-amber-400 shadow-sm flex items-center justify-center text-slate-950 transition-colors active:scale-95 shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
                     </svg>
                 </button>
                 <span id="calMonthYearLabel" class="text-sm font-semibold text-white capitalize"></span>
-                <button id="calNextMonthBtn" type="button" title="Volgende maand" aria-label="Volgende maand" class="w-8 h-8 rounded-xl bg-slate-700/80 active:bg-amber-500 active:text-slate-950 flex items-center justify-center text-slate-200 transition-colors">
+                <button id="calNextMonthBtn" type="button" title="Volgende maand" aria-label="Volgende maand" class="w-7 h-7 rounded-xl bg-amber-500 active:bg-amber-400 shadow-sm flex items-center justify-center text-slate-950 transition-colors active:scale-95 shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
                     </svg>
@@ -1423,10 +1451,10 @@
             <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-slate-400 mb-1.5">
                 <div>Ma</div><div>Di</div><div>Wo</div><div>Do</div><div>Vr</div><div>Za</div><div>Zo</div>
             </div>
-            <div id="calDaysGrid" class="grid grid-cols-7 gap-1 text-center"></div>
+            <div id="calDaysGrid" class="grid grid-cols-7 grid-rows-6 gap-1 text-center h-[236px]"></div>
             <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-700/60">
-                <button id="calTodayBtn" type="button" class="text-xs font-semibold text-amber-400 hover:text-amber-300 px-2 py-1 rounded-lg transition-colors">Vandaag</button>
-                <button id="calCloseBtn" type="button" class="text-xs font-medium text-slate-300 hover:text-white px-2 py-1 rounded-lg transition-colors">Sluiten</button>
+                <button id="calTodayBtn" type="button" class="h-7 px-3 rounded-xl bg-amber-500 active:bg-amber-400 shadow-sm inline-flex items-center justify-center text-slate-950 text-xs font-semibold transition-colors active:scale-95">Vandaag</button>
+                <button id="calCloseBtn" type="button" class="h-7 px-3 rounded-xl bg-amber-500 active:bg-amber-400 shadow-sm inline-flex items-center justify-center text-slate-950 text-xs font-semibold transition-colors active:scale-95">Sluiten</button>
             </div>
         </div>
     </div>

@@ -211,10 +211,9 @@
                 <div class="flex flex-col min-w-0">
                     <span id="locationNameDisplay" class="text-[11px] font-semibold uppercase tracking-wider text-slate-300 truncate leading-none">LOCATIE BEPALEN...</span>
                     <div id="currentTimeDisplay" class="text-3xl font-bold tracking-tight text-white tabular-nums leading-none mt-1.5">--:--:--</div>
-                    <label for="datePicker" class="relative flex items-baseline cursor-pointer min-w-0 mt-1.5">
+                    <button id="dateDisplayBtn" type="button" aria-label="Kies een datum" class="flex items-baseline cursor-pointer min-w-0 mt-1.5 text-left hover:opacity-80 transition-opacity">
                         <span id="dateDisplayText" class="text-[11px] font-medium text-amber-400 tabular-nums whitespace-nowrap leading-none">-- --</span>
-                        <input id="datePicker" type="date" aria-label="Kies een datum" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
-                    </label>
+                    </button>
                 </div>
 
                 <!-- Rechterkolom: Locatieknop boven, datumselectorknoppen onder -->
@@ -1269,16 +1268,114 @@
                     });
                 }
 
-                const datePicker = $('datePicker');
-                if (datePicker) {
-                    datePicker.addEventListener('change', function (e) {
-                        if (!e.target.value) return;
-                        const parts = e.target.value.split('-').map(Number);
-                        if (parts.length === 3) {
-                            state.selectedDate = new Date(parts[0], parts[1] - 1, parts[2]);
+                let calViewYear = state.selectedDate.getFullYear();
+                let calViewMonth = state.selectedDate.getMonth();
+                const MONTH_NAMES = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+
+                function openCalendar() {
+                    calViewYear = state.selectedDate.getFullYear();
+                    calViewMonth = state.selectedDate.getMonth();
+                    renderCalendar();
+                    const modal = $('customCalendarModal');
+                    if (modal) modal.classList.remove('hidden');
+                }
+
+                function closeCalendar() {
+                    const modal = $('customCalendarModal');
+                    if (modal) modal.classList.add('hidden');
+                }
+
+                function renderCalendar() {
+                    setText('calMonthYearLabel', MONTH_NAMES[calViewMonth] + ' ' + calViewYear);
+                    const grid = $('calDaysGrid');
+                    if (!grid) return;
+                    grid.innerHTML = '';
+
+                    const firstDay = new Date(calViewYear, calViewMonth, 1);
+                    const startOffset = (firstDay.getDay() + 6) % 7; // Maandag = 0
+                    const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+
+                    const today = getLocationToday();
+                    const selY = state.selectedDate.getFullYear();
+                    const selM = state.selectedDate.getMonth();
+                    const selD = state.selectedDate.getDate();
+
+                    for (let i = 0; i < startOffset; i++) {
+                        grid.appendChild(document.createElement('div'));
+                    }
+
+                    for (let day = 1; day <= daysInMonth; day++) {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.textContent = String(day);
+
+                        const isSelected = (calViewYear === selY && calViewMonth === selM && day === selD);
+                        const isToday = (calViewYear === today.getFullYear() && calViewMonth === today.getMonth() && day === today.getDate());
+
+                        let cls = 'h-9 w-full rounded-xl text-xs font-medium transition-colors flex items-center justify-center ';
+                        if (isSelected) {
+                            cls += 'bg-amber-500 text-slate-950 font-bold shadow-sm';
+                        } else if (isToday) {
+                            cls += 'border border-amber-500/70 text-amber-400 hover:bg-slate-700';
+                        } else {
+                            cls += 'text-slate-200 hover:bg-slate-700 active:bg-amber-500/30';
+                        }
+                        btn.className = cls;
+
+                        btn.addEventListener('click', function () {
+                            state.selectedDate = new Date(calViewYear, calViewMonth, day);
                             syncDatePickerUI();
                             updateSunUI();
+                            closeCalendar();
+                        });
+                        grid.appendChild(btn);
+                    }
+                }
+
+                const dateDisplayBtn = $('dateDisplayBtn');
+                if (dateDisplayBtn) dateDisplayBtn.addEventListener('click', openCalendar);
+
+                const calCloseBtn = $('calCloseBtn');
+                if (calCloseBtn) calCloseBtn.addEventListener('click', closeCalendar);
+
+                const customCalendarModal = $('customCalendarModal');
+                if (customCalendarModal) {
+                    customCalendarModal.addEventListener('click', function (e) {
+                        if (e.target === customCalendarModal) closeCalendar();
+                    });
+                }
+
+                const calPrevMonthBtn = $('calPrevMonthBtn');
+                if (calPrevMonthBtn) {
+                    calPrevMonthBtn.addEventListener('click', function () {
+                        calViewMonth--;
+                        if (calViewMonth < 0) {
+                            calViewMonth = 11;
+                            calViewYear--;
                         }
+                        renderCalendar();
+                    });
+                }
+
+                const calNextMonthBtn = $('calNextMonthBtn');
+                if (calNextMonthBtn) {
+                    calNextMonthBtn.addEventListener('click', function () {
+                        calViewMonth++;
+                        if (calViewMonth > 11) {
+                            calViewMonth = 0;
+                            calViewYear++;
+                        }
+                        renderCalendar();
+                    });
+                }
+
+                const calTodayBtn = $('calTodayBtn');
+                if (calTodayBtn) {
+                    calTodayBtn.addEventListener('click', function () {
+                        state.selectedDate = getLocationToday();
+                        syncDatePickerUI();
+                        updateSunUI();
+                        closeCalendar();
                     });
                 }
 
@@ -1306,5 +1403,33 @@
             });
         })();
     </script>
+
+    <!-- Eigen donkere kalender modal -->
+    <div id="customCalendarModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+        <div class="w-full max-w-xs bg-slate-800 border border-slate-600/80 rounded-2xl p-4 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <button id="calPrevMonthBtn" type="button" title="Vorige maand" aria-label="Vorige maand" class="w-8 h-8 rounded-xl bg-slate-700/80 active:bg-amber-500 active:text-slate-950 flex items-center justify-center text-slate-200 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                </button>
+                <span id="calMonthYearLabel" class="text-sm font-semibold text-white capitalize"></span>
+                <button id="calNextMonthBtn" type="button" title="Volgende maand" aria-label="Volgende maand" class="w-8 h-8 rounded-xl bg-slate-700/80 active:bg-amber-500 active:text-slate-950 flex items-center justify-center text-slate-200 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-slate-400 mb-1.5">
+                <div>Ma</div><div>Di</div><div>Wo</div><div>Do</div><div>Vr</div><div>Za</div><div>Zo</div>
+            </div>
+            <div id="calDaysGrid" class="grid grid-cols-7 gap-1 text-center"></div>
+            <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-700/60">
+                <button id="calTodayBtn" type="button" class="text-xs font-semibold text-amber-400 hover:text-amber-300 px-2 py-1 rounded-lg transition-colors">Vandaag</button>
+                <button id="calCloseBtn" type="button" class="text-xs font-medium text-slate-300 hover:text-white px-2 py-1 rounded-lg transition-colors">Sluiten</button>
+            </div>
+        </div>
+    </div>
+
 </body>
 </html>

@@ -120,6 +120,23 @@
         .anim-temp-mercury {
             animation: temp-mercury 2.8s ease-in-out both;
         }
+
+        /* 7. Regendruppels vallen omlaag */
+        @keyframes rain-drop {
+            0%   { transform: translateY(-2px); opacity: 0; }
+            25%  { opacity: 1; }
+            75%  { opacity: 1; }
+            100% { transform: translateY(3px); opacity: 0; }
+        }
+        .anim-rain-1 {
+            animation: rain-drop 1.4s ease-in 2 both;
+        }
+        .anim-rain-2 {
+            animation: rain-drop 1.4s ease-in 0.35s 2 both;
+        }
+        .anim-rain-3 {
+            animation: rain-drop 1.4s ease-in 0.7s 2 both;
+        }
     </style>
 </head>
 <body class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
@@ -319,7 +336,7 @@
             </div>
         </section>
 
-        <!-- 5. Grid met 2 kolommen: TEMPERATUUR, WIND, ZONKRACHT, BEWOLKING, ZEEWATER -->
+        <!-- 5. Grid met 2 kolommen: TEMPERATUUR, WIND, BEWOLKING, KANS OP REGEN, ZONKRACHT, ZEEWATER -->
         <section class="grid grid-cols-2 gap-2.5">
             <!-- Kaart 1: TEMPERATUUR -->
             <div class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
@@ -351,22 +368,7 @@
                 </div>
             </div>
 
-            <!-- Kaart 3: ZONKRACHT -->
-            <div class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
-                <div class="flex items-center justify-between gap-2 mb-1">
-                    <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">ZONKRACHT</span>
-                    <svg class="w-6 h-5 text-amber-400 shrink-0" viewBox="0 0 26 20" fill="none" xmlns="http://www.w3.org/2000/svg" title="Zonkracht (UV)" aria-hidden="true">
-                        <rect class="anim-uv-border" x="1" y="1" width="24" height="18" rx="4" stroke="currentColor" stroke-width="2"></rect>
-                        <text x="13" y="14" text-anchor="middle" fill="currentColor" font-size="10.5" font-weight="800" font-family="Inter, sans-serif">UV</text>
-                    </svg>
-                </div>
-                <div>
-                    <div id="uvValue" class="text-2xl font-bold tracking-tight text-white tabular-nums leading-tight truncate">--</div>
-                    <div id="uvAdvice" class="text-[11px] font-medium text-amber-400 mt-1 truncate">Laden...</div>
-                </div>
-            </div>
-
-            <!-- Kaart 4: BEWOLKING -->
+            <!-- Kaart 3: BEWOLKING -->
             <div class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2 mb-1 overflow-hidden">
                     <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">BEWOLKING</span>
@@ -382,7 +384,39 @@
                 </div>
             </div>
 
-            <!-- Kaart 5: ZEEWATER -->
+            <!-- Kaart 4: KANS OP REGEN -->
+            <div class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-2 mb-1 overflow-hidden">
+                    <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">KANS OP REGEN</span>
+                    <svg class="w-6 h-5 text-amber-400 shrink-0 overflow-hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" title="Kans op regen" aria-hidden="true">
+                        <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path>
+                        <path class="anim-rain-1" d="M8 15v4"></path>
+                        <path class="anim-rain-2" d="M12 17v4"></path>
+                        <path class="anim-rain-3" d="M16 15v4"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div id="rainProbValue" class="text-2xl font-bold tracking-tight text-white tabular-nums leading-tight truncate">--%</div>
+                    <div id="rainProbSub" class="text-[11px] font-medium text-amber-400 mt-1 truncate">Laden...</div>
+                </div>
+            </div>
+
+            <!-- Kaart 5: ZONKRACHT -->
+            <div class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">ZONKRACHT</span>
+                    <svg class="w-6 h-5 text-amber-400 shrink-0" viewBox="0 0 26 20" fill="none" xmlns="http://www.w3.org/2000/svg" title="Zonkracht (UV)" aria-hidden="true">
+                        <rect class="anim-uv-border" x="1" y="1" width="24" height="18" rx="4" stroke="currentColor" stroke-width="2"></rect>
+                        <text x="13" y="14" text-anchor="middle" fill="currentColor" font-size="10.5" font-weight="800" font-family="Inter, sans-serif">UV</text>
+                    </svg>
+                </div>
+                <div>
+                    <div id="uvValue" class="text-2xl font-bold tracking-tight text-white tabular-nums leading-tight truncate">--</div>
+                    <div id="uvAdvice" class="text-[11px] font-medium text-amber-400 mt-1 truncate">Laden...</div>
+                </div>
+            </div>
+
+            <!-- Kaart 6: ZEEWATER -->
             <div class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2 mb-1 overflow-hidden">
                     <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">ZEEWATER</span>
@@ -796,7 +830,7 @@
                 try {
                     const url = 'https://api.open-meteo.com/v1/forecast?latitude=' +
                         encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lon) +
-                        '&current=temperature_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,uv_index,cloud_cover&wind_speed_unit=kmh&models=icon_seamless&timezone=auto';
+                        '&current=temperature_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,uv_index,cloud_cover,precipitation,precipitation_probability&wind_speed_unit=kmh&models=icon_seamless&timezone=auto';
                     const response = await fetchWithTimeout(url, {}, 8000);
                     if (!response.ok) throw new Error('HTTP ' + response.status);
 
@@ -863,6 +897,22 @@
                         setText('cloudValue', '--%');
                         setText('cloudSub', 'Niet beschikbaar');
                     }
+
+                    if (typeof cur.precipitation_probability === 'number') {
+                        const rProb = Math.round(cur.precipitation_probability);
+                        const rMm = typeof cur.precipitation === 'number'
+                            ? cur.precipitation.toFixed(1).replace('.', ',') + ' mm'
+                            : '0,0 mm';
+                        setText('rainProbValue', rProb + '%');
+                        setText('rainProbSub', rMm + ' neerslag');
+                    } else if (typeof cur.precipitation === 'number') {
+                        const rMm = cur.precipitation.toFixed(1).replace('.', ',') + ' mm';
+                        setText('rainProbValue', '--%');
+                        setText('rainProbSub', rMm + ' neerslag');
+                    } else {
+                        setText('rainProbValue', '--%');
+                        setText('rainProbSub', 'Niet beschikbaar');
+                    }
                 } catch (err) {
                     console.warn('Open-Meteo Weather fout:', err.message);
                     setText('tempValue', '-- °C');
@@ -873,6 +923,8 @@
                     setText('uvAdvice', err.name === 'AbortError' ? 'Time-out' : 'Niet beschikbaar');
                     setText('cloudValue', '--%');
                     setText('cloudSub', err.name === 'AbortError' ? 'Time-out' : 'Niet beschikbaar');
+                    setText('rainProbValue', '--%');
+                    setText('rainProbSub', err.name === 'AbortError' ? 'Time-out' : 'Niet beschikbaar');
                 }
                 return { temp: tempResult, wind: windResult, uv: uvResult, cloud: cloudResult };
             }

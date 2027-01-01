@@ -202,6 +202,7 @@
                         <button id="presetAmsBtn" type="button" class="text-slate-300 hover:text-amber-400 transition-colors">Amsterdam</button>
                         <button id="presetTenBtn" type="button" class="text-slate-300 hover:text-amber-400 transition-colors">Tenerife</button>
                     </div>
+                    <button id="useGpsBtn" type="button" class="font-semibold text-amber-400 hover:text-amber-300 transition-colors">Huidige locatie (GPS)</button>
                 </div>
             </div>
         </div>
@@ -426,9 +427,9 @@
                 }
             }
 
-            function saveCoordsToStorage(lat, lon) {
+            function saveCoordsToStorage(lat, lon, isManual) {
                 try {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify({ lat: lat, lon: lon }));
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify({ lat: lat, lon: lon, isManual: Boolean(isManual) }));
                 } catch (e) {
                     // localStorage niet beschikbaar
                 }
@@ -838,10 +839,10 @@
             // =====================================================================
             // COÖRDINATIE, FOUTMELDINGEN & GEOLOCATIE
             // =====================================================================
-            async function applyCoordinatesAndLoad(lat, lon, save, shouldLog = true, overrideLabel = null) {
+            async function applyCoordinatesAndLoad(lat, lon, save, shouldLog = true, overrideLabel = null, isManual = false) {
                 state.lat = lat;
                 state.lon = lon;
-                if (save) saveCoordsToStorage(lat, lon);
+                if (save) saveCoordsToStorage(lat, lon, isManual);
 
                 if (overrideLabel) {
                     setText('locationNameDisplay', overrideLabel);
@@ -954,7 +955,7 @@
                                 hideLocationError();
                                 const panel = $('manualInputPanel');
                                 if (panel) panel.classList.add('hidden');
-                                applyCoordinatesAndLoad(lat, lon, true, true, shortLabel || fullLabel);
+                                applyCoordinatesAndLoad(lat, lon, true, true, shortLabel || fullLabel, true);
                             }
                         });
                         li.appendChild(btn);
@@ -1122,7 +1123,7 @@
                         hideLocationError();
                         const panel = $('manualInputPanel');
                         if (panel) panel.classList.add('hidden');
-                        applyCoordinatesAndLoad(52.3676, 4.9041, true);
+                        applyCoordinatesAndLoad(52.3676, 4.9041, true, true, null, true);
                     });
                 }
 
@@ -1132,7 +1133,17 @@
                         hideLocationError();
                         const panel = $('manualInputPanel');
                         if (panel) panel.classList.add('hidden');
-                        applyCoordinatesAndLoad(28.2950, -16.8150, true);
+                        applyCoordinatesAndLoad(28.2950, -16.8150, true, true, null, true);
+                    });
+                }
+
+                const useGpsBtn = $('useGpsBtn');
+                if (useGpsBtn) {
+                    useGpsBtn.addEventListener('click', function () {
+                        hideLocationError();
+                        const panel = $('manualInputPanel');
+                        if (panel) panel.classList.add('hidden');
+                        requestLocation(false);
                     });
                 }
 
@@ -1179,11 +1190,13 @@
                 const saved = loadCoordsFromStorage();
                 if (saved) {
                     applyCoordinatesAndLoad(saved.lat, saved.lon, false, false);
+                    if (!saved.isManual) {
+                        requestLocation(false);
+                    }
                 } else {
                     applyCoordinatesAndLoad(DEFAULT_LAT, DEFAULT_LON, false, false);
+                    requestLocation(false);
                 }
-
-                requestLocation(false);
             });
         })();
     </script>

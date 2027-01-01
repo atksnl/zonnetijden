@@ -117,10 +117,31 @@
 
             const HISTORY_KEY = 'zonnetijden_historie_v1';
 
-            function formatDateTime(isoString) {
+            function formatDateTime(isoString, timezone) {
                 if (!isoString) return '-';
                 const d = new Date(isoString);
                 if (Number.isNaN(d.getTime())) return isoString;
+
+                if (timezone) {
+                    try {
+                        const parts = new Intl.DateTimeFormat('nl-NL', {
+                            timeZone: timezone,
+                            day: '2-digit',
+                            month: '2-digit',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            second: '2-digit',
+                            hour12: false
+                        }).formatToParts(d);
+                        const get = (type) => (parts.find(p => p.type === type) || {}).value || '';
+                        return get('day') + '-' + get('month') + '-' + get('year') + ' ' +
+                            get('hour') + ':' + get('minute') + ':' + get('second');
+                    } catch (e) {
+                        // fallback naar apparaattijd
+                    }
+                }
+
                 const dd = String(d.getDate()).padStart(2, '0');
                 const mm = String(d.getMonth() + 1).padStart(2, '0');
                 const yyyy = d.getFullYear();
@@ -165,7 +186,7 @@
                     tr.className = 'hover:bg-slate-700/40 transition-colors';
 
                     const cells = [
-                        formatDateTime(item.timestamp),
+                        formatDateTime(item.timestamp, item.timezone),
                         item.locatie || '-',
                         item.zonOp || '-',
                         item.zonOnder || '-',

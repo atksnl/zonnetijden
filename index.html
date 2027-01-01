@@ -858,6 +858,7 @@
                     const now = new Date();
                     saveHistoryEntry({
                         timestamp: now.toISOString(),
+                        timezone: state.timezone || null,
                         locatie: locName,
                         zonOp: sun.sunrise,
                         zonOnder: sun.sunset,

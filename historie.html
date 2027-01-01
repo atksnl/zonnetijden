@@ -192,7 +192,7 @@
                         item.locatie || '-',
                         item.zonOp || '-',
                         item.zonOnder || '-',
-                        item.temperatuur || '-',
+                        (item.temperatuur || '-').replace(/\s*\(gevoel[^)]*\)/i, '').trim(),
                         (item.wind || '-').replace(/\s*\(\d+\s*km\/u\)/i, '').trim(),
                         item.bewolking || '-',
                         item.regen || '-',

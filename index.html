@@ -138,16 +138,13 @@
             animation: rain-drop 1.4s ease-in 0.7s 2 both;
         }
 
-        /* 8. Wereldbol draait om zijn as */
-        @keyframes globe-spin {
-            0% { transform: scaleX(1); }
-            50% { transform: scaleX(0.35); }
-            100% { transform: scaleX(1); }
+        /* 8. Wereldbol: continenten draaien horizontaal rond */
+        @keyframes globe-continents-scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-20px); }
         }
-        .anim-globe-meridian {
-            transform-box: fill-box;
-            transform-origin: center;
-            animation: globe-spin 3.2s ease-in-out 1;
+        .anim-globe-continents {
+            animation: globe-continents-scroll 3.2s linear 1;
         }
     </style>
 </head>
@@ -221,16 +218,27 @@
                 <div class="flex items-center justify-between gap-2 mb-1">
                     <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">LOCATIE</span>
                     <svg class="w-5 h-5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <defs>
+                            <clipPath id="globe-clip">
+                                <circle cx="12" cy="12" r="8"></circle>
+                            </clipPath>
+                        </defs>
+                        <g clip-path="url(#globe-clip)">
+                            <g class="anim-globe-continents" fill="currentColor" stroke="none">
+                                <path d="M5 7c2 0 3 1 4 2s0 3-1 4-2 2-1 3 1 2 0 3H4V7h1z"></path>
+                                <path d="M13 6c2 0 4 1 4 3s-2 2-1 4 1 3-1 4-3 0-3-2 0-3-1-4 0-5 2-5z"></path>
+                                <path d="M25 7c2 0 3 1 4 2s0 3-1 4-2 2-1 3 1 2 0 3h-3V7h1z"></path>
+                                <path d="M33 6c2 0 4 1 4 3s-2 2-1 4 1 3-1 4-3 0-3-2 0-3-1-4 0-5 2-5z"></path>
+                            </g>
+                        </g>
                         <circle cx="12" cy="12" r="9"></circle>
-                        <line x1="3" y1="12" x2="21" y2="12"></line>
-                        <ellipse class="anim-globe-meridian" cx="12" cy="12" rx="4" ry="9"></ellipse>
                     </svg>
                 </div>
                 <div class="min-w-0">
                     <button id="editCoordsBtn" type="button" aria-label="Locatie zoeken" class="block w-full text-left cursor-pointer min-w-0 hover:opacity-80 transition-opacity">
-                        <span id="locationNameDisplay" class="block text-2xl font-bold tracking-tight text-white truncate leading-tight">Locatie bepalen...</span>
+                        <span id="locationNameDisplay" class="block text-3xl font-bold tracking-tight text-white tabular-nums leading-tight truncate">Locatie bepalen...</span>
                     </button>
-                    <button id="dateDisplayBtn" type="button" aria-label="Kies een datum" class="block mt-1 min-w-0 text-left cursor-pointer text-[11px] font-medium text-amber-400 tabular-nums leading-none whitespace-nowrap hover:opacity-80 transition-opacity">
+                    <button id="dateDisplayBtn" type="button" aria-label="Kies een datum" class="block mt-1 min-w-0 text-left cursor-pointer text-[11px] font-medium text-amber-400 tabular-nums whitespace-nowrap hover:opacity-80 transition-opacity">
                         <span id="dateDisplayText">-- --</span> <span id="currentTimeDisplay">--:--:--</span>
                     </button>
                 </div>
@@ -325,7 +333,7 @@
                     </svg>
                 </div>
                 <div>
-                    <div id="tempValue" class="text-2xl font-bold tracking-tight text-white tabular-nums leading-tight truncate">-- °C</div>
+                    <div id="tempValue" class="text-3xl font-bold tracking-tight text-white tabular-nums leading-tight truncate">-- °C</div>
                     <div id="tempSub" class="text-[11px] font-medium text-amber-400 mt-1 truncate">Gevoelstemp -- °C</div>
                 </div>
             </div>
@@ -339,7 +347,7 @@
                     </svg>
                 </div>
                 <div>
-                    <div id="windMain" class="text-2xl font-bold tracking-tight text-white tabular-nums leading-tight truncate">-- --</div>
+                    <div id="windMain" class="text-3xl font-bold tracking-tight text-white tabular-nums leading-tight truncate">-- --</div>
                     <div id="windSub" class="text-[11px] font-medium text-amber-400 mt-1 truncate">-- km/u</div>
                 </div>
             </div>
@@ -355,7 +363,7 @@
                     </svg>
                 </div>
                 <div>
-                    <div id="cloudValue" class="text-2xl font-bold tracking-tight text-white tabular-nums leading-tight truncate">--%</div>
+                    <div id="cloudValue" class="text-3xl font-bold tracking-tight text-white tabular-nums leading-tight truncate">--%</div>
                     <div id="cloudSub" class="text-[11px] font-medium text-amber-400 mt-1 truncate">Laden...</div>
                 </div>
             </div>
@@ -372,7 +380,7 @@
                     </svg>
                 </div>
                 <div>
-                    <div id="rainProbValue" class="text-2xl font-bold tracking-tight text-white tabular-nums leading-tight truncate">--%</div>
+                    <div id="rainProbValue" class="text-3xl font-bold tracking-tight text-white tabular-nums leading-tight truncate">--%</div>
                     <div id="rainProbSub" class="text-[11px] font-medium text-amber-400 mt-1 truncate">Laden...</div>
                 </div>
             </div>
@@ -387,7 +395,7 @@
                     </svg>
                 </div>
                 <div>
-                    <div id="uvValue" class="text-2xl font-bold tracking-tight text-white tabular-nums leading-tight truncate">--</div>
+                    <div id="uvValue" class="text-3xl font-bold tracking-tight text-white tabular-nums leading-tight truncate">--</div>
                     <div id="uvAdvice" class="text-[11px] font-medium text-amber-400 mt-1 truncate">Laden...</div>
                 </div>
             </div>
@@ -409,7 +417,7 @@
                     </svg>
                 </div>
                 <div>
-                    <div id="seaTempDisplay" class="text-2xl font-bold tracking-tight text-white tabular-nums leading-tight truncate">-- °C</div>
+                    <div id="seaTempDisplay" class="text-3xl font-bold tracking-tight text-white tabular-nums leading-tight truncate">-- °C</div>
                     <div id="seaTempSub" class="text-[11px] font-medium text-amber-400 mt-1 truncate">Laden...</div>
                 </div>
             </div>

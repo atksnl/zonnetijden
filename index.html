@@ -137,6 +137,18 @@
         .anim-rain-3 {
             animation: rain-drop 1.4s ease-in 0.7s 2 both;
         }
+
+        /* 8. Wereldbol draait om zijn as */
+        @keyframes globe-spin {
+            0% { transform: scaleX(1); }
+            50% { transform: scaleX(0.35); }
+            100% { transform: scaleX(1); }
+        }
+        .anim-globe-meridian {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: globe-spin 3.2s ease-in-out 1;
+        }
     </style>
 </head>
 <body class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
@@ -205,14 +217,23 @@
 
         <!-- 3. Gecombineerd bovenste blok (1 volle breedte kaart) -->
         <section class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col gap-3">
-            <div class="flex flex-col min-w-0">
-                <span class="text-xs font-medium text-slate-300 uppercase tracking-wider leading-none">LOCATIE</span>
-                <button id="editCoordsBtn" type="button" aria-label="Locatie zoeken" class="text-left cursor-pointer min-w-0 mt-1.5 hover:opacity-80 transition-opacity">
-                    <span id="locationNameDisplay" class="block text-2xl font-bold tracking-tight text-white truncate leading-tight">Locatie bepalen...</span>
-                </button>
-                <button id="dateDisplayBtn" type="button" aria-label="Kies een datum" class="mt-1 min-w-0 text-left cursor-pointer text-[11px] font-medium text-amber-400 tabular-nums leading-none whitespace-nowrap hover:opacity-80 transition-opacity">
-                    <span id="dateDisplayText">-- --</span> <span id="currentTimeDisplay">--:--:--</span>
-                </button>
+            <div class="flex flex-col justify-between min-w-0">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">LOCATIE</span>
+                    <svg class="w-5 h-5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <ellipse class="anim-globe-meridian" cx="12" cy="12" rx="4" ry="9"></ellipse>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <button id="editCoordsBtn" type="button" aria-label="Locatie zoeken" class="block w-full text-left cursor-pointer min-w-0 hover:opacity-80 transition-opacity">
+                        <span id="locationNameDisplay" class="block text-2xl font-bold tracking-tight text-white truncate leading-tight">Locatie bepalen...</span>
+                    </button>
+                    <button id="dateDisplayBtn" type="button" aria-label="Kies een datum" class="block mt-1 min-w-0 text-left cursor-pointer text-[11px] font-medium text-amber-400 tabular-nums leading-none whitespace-nowrap hover:opacity-80 transition-opacity">
+                        <span id="dateDisplayText">-- --</span> <span id="currentTimeDisplay">--:--:--</span>
+                    </button>
+                </div>
             </div>
 
             <!-- Inklapbaar zoekveld onderaan het locatieblok -->

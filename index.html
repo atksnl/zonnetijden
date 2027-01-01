@@ -300,6 +300,20 @@
             </div>
         </section>
 
+        <!-- 4b. Temperatuur (tussen ZON ONDER en WIND) -->
+        <section class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">TEMPERATUUR</span>
+                <svg class="w-5 h-5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
+                </svg>
+            </div>
+            <div>
+                <div id="tempValue" class="text-2xl font-bold tracking-tight text-white tabular-nums leading-tight truncate">-- °C</div>
+                <div id="tempSub" class="text-[11px] font-medium text-amber-400 mt-1 truncate">Gevoelstemperatuur -- °C</div>
+            </div>
+        </section>
+
         <!-- 5. Rij met 2 kolommen: WIND & UV-INDEX -->
         <section class="grid grid-cols-2 gap-2.5">
             <!-- Linker kaart: WIND -->
@@ -389,6 +403,7 @@
             const state = {
                 lat: DEFAULT_LAT,
                 lon: DEFAULT_LON,
+                label: null,
                 selectedDate: new Date(),
                 timezone: null
             };
@@ -428,13 +443,13 @@
                 }
             }
 
-            function saveCoordsToStorage(lat, lon, isManual) {
+            function saveCoordsToStorage(lat, lon, isManual, label = null) {
                 try {
                     if (isManual) {
-                        sessionStorage.setItem(SESSION_MANUAL_KEY, JSON.stringify({ lat: lat, lon: lon }));
+                        sessionStorage.setItem(SESSION_MANUAL_KEY, JSON.stringify({ lat: lat, lon: lon, label: label }));
                     } else {
                         sessionStorage.removeItem(SESSION_MANUAL_KEY);
-                        localStorage.setItem(STORAGE_KEY, JSON.stringify({ lat: lat, lon: lon }));
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify({ lat: lat, lon: lon, label: label }));
                     }
                 } catch (e) {
                     // storage niet beschikbaar
@@ -753,13 +768,14 @@
             }
 
             async function fetchWeatherAndUV(lat, lon) {
+                let tempResult = '--';
                 let windResult = '--';
                 let uvResult = '--';
                 let cloudResult = '--';
                 try {
                     const url = 'https://api.open-meteo.com/v1/forecast?latitude=' +
                         encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lon) +
-                        '&current=wind_speed_10m,wind_direction_10m,uv_index,cloud_cover&wind_speed_unit=kmh&timezone=auto';
+                        '&current=temperature_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,uv_index,cloud_cover&wind_speed_unit=kmh&timezone=auto';
                     const response = await fetchWithTimeout(url, {}, 8000);
                     if (!response.ok) throw new Error('HTTP ' + response.status);
 
@@ -775,6 +791,22 @@
                         updateClock();
                     }
                     const cur = data && data.current ? data.current : {};
+
+                    if (typeof cur.temperature_2m === 'number') {
+                        const tempFormatted = cur.temperature_2m.toFixed(1).replace('.', ',') + ' °C';
+                        setText('tempValue', tempFormatted);
+                        if (typeof cur.apparent_temperature === 'number') {
+                            const feelsFormatted = cur.apparent_temperature.toFixed(1).replace('.', ',') + ' °C';
+                            setText('tempSub', 'Gevoelstemperatuur ' + feelsFormatted);
+                            tempResult = tempFormatted + ' (gevoel ' + feelsFormatted + ')';
+                        } else {
+                            setText('tempSub', 'Gevoelstemperatuur -- °C');
+                            tempResult = tempFormatted;
+                        }
+                    } else {
+                        setText('tempValue', '-- °C');
+                        setText('tempSub', 'Gevoelstemperatuur -- °C');
+                    }
 
                     if (typeof cur.wind_speed_10m === 'number') {
                         const spd = Math.round(cur.wind_speed_10m);
@@ -812,6 +844,8 @@
                     }
                 } catch (err) {
                     console.warn('Open-Meteo Weather fout:', err.message);
+                    setText('tempValue', '-- °C');
+                    setText('tempSub', err.name === 'AbortError' ? 'Time-out' : 'Gevoelstemperatuur -- °C');
                     setText('windMain', '-- --');
                     setText('windSub', '-- km/u');
                     setText('uvValue', '--');
@@ -819,7 +853,7 @@
                     setText('cloudValue', '--%');
                     setText('cloudSub', err.name === 'AbortError' ? 'Time-out' : 'Niet beschikbaar');
                 }
-                return { wind: windResult, uv: uvResult, cloud: cloudResult };
+                return { temp: tempResult, wind: windResult, uv: uvResult, cloud: cloudResult };
             }
 
             // =====================================================================
@@ -862,7 +896,8 @@
             async function applyCoordinatesAndLoad(lat, lon, save, shouldLog = true, overrideLabel = null, isManual = false) {
                 state.lat = lat;
                 state.lon = lon;
-                if (save) saveCoordsToStorage(lat, lon, isManual);
+                state.label = overrideLabel || null;
+                if (save) saveCoordsToStorage(lat, lon, isManual, state.label);
 
                 if (overrideLabel) {
                     setText('locationNameDisplay', overrideLabel);
@@ -1058,7 +1093,7 @@
                         const startTime = Date.now();
                         if (refreshIcon) refreshIcon.classList.add('animate-spin-reverse');
 
-                        applyCoordinatesAndLoad(state.lat, state.lon, false, true).finally(function () {
+                        applyCoordinatesAndLoad(state.lat, state.lon, false, true, state.label).finally(function () {
                             if (!refreshIcon) return;
                             const elapsed = Date.now() - startTime;
                             setTimeout(function () {
@@ -1209,7 +1244,7 @@
 
                 const sessionManual = loadManualCoordsFromSession();
                 if (sessionManual) {
-                    applyCoordinatesAndLoad(sessionManual.lat, sessionManual.lon, false, false);
+                    applyCoordinatesAndLoad(sessionManual.lat, sessionManual.lon, false, false, sessionManual.label || null);
                 } else {
                     const saved = loadCoordsFromStorage();
                     if (saved) {

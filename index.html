@@ -1031,7 +1031,21 @@
                 syncDatePickerUI();
 
                 const refreshBtn = $('refreshBtn');
-                if (refreshBtn) refreshBtn.addEventListener('click', function () { requestLocation(true); });
+                if (refreshBtn) {
+                    refreshBtn.addEventListener('click', function () {
+                        const refreshIcon = $('refreshIcon');
+                        const startTime = Date.now();
+                        if (refreshIcon) refreshIcon.classList.add('animate-spin-reverse');
+
+                        applyCoordinatesAndLoad(state.lat, state.lon, false, true).finally(function () {
+                            if (!refreshIcon) return;
+                            const elapsed = Date.now() - startTime;
+                            setTimeout(function () {
+                                refreshIcon.classList.remove('animate-spin-reverse');
+                            }, Math.max(0, 700 - elapsed));
+                        });
+                    });
+                }
 
                 const editCoordsBtn = $('editCoordsBtn');
                 if (editCoordsBtn) editCoordsBtn.addEventListener('click', toggleManualInput);
@@ -1167,9 +1181,8 @@
                     applyCoordinatesAndLoad(saved.lat, saved.lon, false, false);
                 } else {
                     applyCoordinatesAndLoad(DEFAULT_LAT, DEFAULT_LON, false, false);
+                    requestLocation(false);
                 }
-
-                requestLocation(false);
             });
         })();
     </script>

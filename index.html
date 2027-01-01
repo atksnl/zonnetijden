@@ -822,6 +822,7 @@
                 let windResult = '--';
                 let uvResult = '--';
                 let cloudResult = '--';
+                let rainResult = '--';
                 try {
                     const url = 'https://api.open-meteo.com/v1/forecast?latitude=' +
                         encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lon) +
@@ -905,10 +906,12 @@
                             : '0,0 mm';
                         setText('rainProbValue', rProb + '%');
                         setText('rainProbSub', rMm + ' neerslag');
+                        rainResult = rProb + '% (' + rMm + ')';
                     } else if (typeof cur.precipitation === 'number') {
                         const rMm = cur.precipitation.toFixed(1).replace('.', ',') + ' mm';
                         setText('rainProbValue', '--%');
                         setText('rainProbSub', rMm + ' neerslag');
+                        rainResult = '--% (' + rMm + ')';
                     } else {
                         setText('rainProbValue', '--%');
                         setText('rainProbSub', 'Niet beschikbaar');
@@ -926,7 +929,7 @@
                     setText('rainProbValue', '--%');
                     setText('rainProbSub', err.name === 'AbortError' ? 'Time-out' : 'Niet beschikbaar');
                 }
-                return { temp: tempResult, wind: windResult, uv: uvResult, cloud: cloudResult };
+                return { temp: tempResult, wind: windResult, cloud: cloudResult, rain: rainResult, uv: uvResult };
             }
 
             // =====================================================================
@@ -992,9 +995,11 @@
                         locatie: locName,
                         zonOp: sun.sunrise,
                         zonOnder: sun.sunset,
+                        temperatuur: weather.temp,
                         wind: weather.wind,
-                        zonkracht: weather.uv,
                         bewolking: weather.cloud,
+                        regen: weather.rain,
+                        zonkracht: weather.uv,
                         zeewater: seaTemp
                     });
                 }

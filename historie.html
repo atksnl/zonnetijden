@@ -75,9 +75,11 @@
                             <th class="px-[0.45em] first:pl-3 last:pr-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Locatie</th>
                             <th class="px-[0.45em] first:pl-3 last:pr-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Zon op</th>
                             <th class="px-[0.45em] first:pl-3 last:pr-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Zon onder</th>
+                            <th class="px-[0.45em] first:pl-3 last:pr-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Temperatuur</th>
                             <th class="px-[0.45em] first:pl-3 last:pr-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Wind</th>
-                            <th class="px-[0.45em] first:pl-3 last:pr-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Zonkracht</th>
                             <th class="px-[0.45em] first:pl-3 last:pr-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Bewolking</th>
+                            <th class="px-[0.45em] first:pl-3 last:pr-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Kans op regen</th>
+                            <th class="px-[0.45em] first:pl-3 last:pr-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Zonkracht</th>
                             <th class="px-[0.45em] first:pl-3 last:pr-3 py-2.5 font-semibold uppercase tracking-wider text-slate-300 whitespace-nowrap">Zeewater</th>
                         </tr>
                     </thead>
@@ -190,9 +192,11 @@
                         item.locatie || '-',
                         item.zonOp || '-',
                         item.zonOnder || '-',
+                        item.temperatuur || '-',
                         item.wind || '-',
-                        (item.zonkracht || '-').replace(/(\d)\.(\d)/, '$1,$2'),
                         item.bewolking || '-',
+                        item.regen || '-',
+                        (item.zonkracht || '-').replace(/(\d)\.(\d)/, '$1,$2'),
                         item.zeewater || '-'
                     ];
 

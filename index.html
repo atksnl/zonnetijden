@@ -312,7 +312,7 @@
                 </div>
                 <div>
                     <div id="tempValue" class="text-2xl font-bold tracking-tight text-white tabular-nums leading-tight truncate">-- °C</div>
-                    <div id="tempSub" class="text-[11px] font-medium text-amber-400 mt-1 truncate">Gevoelstemperatuur -- °C</div>
+                    <div id="tempSub" class="text-[11px] font-medium text-amber-400 mt-1 truncate">Gevoelstemp -- °C</div>
                 </div>
             </div>
 
@@ -794,15 +794,15 @@
                         setText('tempValue', tempFormatted);
                         if (typeof cur.apparent_temperature === 'number') {
                             const feelsFormatted = cur.apparent_temperature.toFixed(1).replace('.', ',') + ' °C';
-                            setText('tempSub', 'Gevoelstemperatuur ' + feelsFormatted);
+                            setText('tempSub', 'Gevoelstemp ' + feelsFormatted);
                             tempResult = tempFormatted + ' (gevoel ' + feelsFormatted + ')';
                         } else {
-                            setText('tempSub', 'Gevoelstemperatuur -- °C');
+                            setText('tempSub', 'Gevoelstemp -- °C');
                             tempResult = tempFormatted;
                         }
                     } else {
                         setText('tempValue', '-- °C');
-                        setText('tempSub', 'Gevoelstemperatuur -- °C');
+                        setText('tempSub', 'Gevoelstemp -- °C');
                     }
 
                     if (typeof cur.wind_speed_10m === 'number') {
@@ -842,7 +842,7 @@
                 } catch (err) {
                     console.warn('Open-Meteo Weather fout:', err.message);
                     setText('tempValue', '-- °C');
-                    setText('tempSub', err.name === 'AbortError' ? 'Time-out' : 'Gevoelstemperatuur -- °C');
+                    setText('tempSub', err.name === 'AbortError' ? 'Time-out' : 'Gevoelstemp -- °C');
                     setText('windMain', '-- --');
                     setText('windSub', '-- km/u');
                     setText('uvValue', '--');

@@ -249,7 +249,7 @@
                 </div>
                 <div class="min-w-0">
                     <button id="editCoordsBtn" type="button" aria-label="Locatie zoeken" class="block w-full text-left cursor-pointer min-w-0 hover:opacity-80 transition-opacity">
-                        <span id="locationNameDisplay" class="block text-2xl font-bold tracking-tight text-white tabular-nums leading-tight truncate">Locatie bepalen...</span>
+                        <span id="locationNameDisplay" class="block text-2xl font-bold tracking-tight text-white tabular-nums leading-tight truncate"></span>
                     </button>
                     <button id="dateDisplayBtn" type="button" aria-label="Kies een datum" class="block mt-1 min-w-0 text-left cursor-pointer text-[11px] font-medium text-amber-400 tabular-nums whitespace-nowrap hover:opacity-80 transition-opacity">
                         <span id="dateDisplayText">-- --</span> <span id="currentTimeDisplay">--:--:--</span>
@@ -1271,7 +1271,7 @@
                         hideLocationError();
                         const panel = $('manualInputPanel');
                         if (panel) panel.classList.add('hidden');
-                        setText('locationNameDisplay', 'Locatie bepalen...');
+                        setText('locationNameDisplay', '');
                         requestLocation(false);
                     });
                 }

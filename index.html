@@ -249,10 +249,18 @@
                 </div>
                 <div class="min-w-0">
                     <button id="editCoordsBtn" type="button" aria-label="Locatie zoeken" class="block w-full text-left cursor-pointer min-w-0 hover:opacity-80 transition-opacity">
-                        <span id="locationNameDisplay" class="block text-2xl font-bold tracking-tight text-white tabular-nums leading-tight truncate"></span>
+                        <span class="inline-flex items-center gap-1.5 max-w-full">
+                            <span id="locationNameDisplay" class="block text-2xl font-bold tracking-tight text-white tabular-nums leading-tight truncate"></span>
+                            <svg class="w-4 h-4 text-amber-400/80 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </span>
                     </button>
-                    <button id="dateDisplayBtn" type="button" aria-label="Kies een datum" class="block mt-1 min-w-0 text-left cursor-pointer text-[11px] font-medium text-amber-400 tabular-nums whitespace-nowrap hover:opacity-80 transition-opacity">
+                    <button id="dateDisplayBtn" type="button" aria-label="Kies een datum" class="inline-flex items-center gap-1 mt-1 min-w-0 text-left cursor-pointer text-[11px] font-medium text-amber-400 tabular-nums whitespace-nowrap hover:opacity-80 transition-opacity">
                         <span id="dateDisplayText">-- --</span> <span id="currentTimeDisplay">--:--:--</span>
+                        <svg class="w-3.5 h-3.5 text-amber-400/80 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                        </svg>
                     </button>
                 </div>
             </div>

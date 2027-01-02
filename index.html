@@ -1138,7 +1138,7 @@
                                 applyCoordinatesAndLoad(state.lat, state.lon, false);
                             }
                         },
-                        { enableHighAccuracy: true, timeout: 8000, maximumAge: isManualRefresh ? 0 : 60000 }
+                        { enableHighAccuracy: false, timeout: 8000, maximumAge: isManualRefresh ? 0 : 300000 }
                     );
                 } catch (err) {
                     stopSpinner();
@@ -1246,6 +1246,7 @@
                         hideLocationError();
                         const panel = $('manualInputPanel');
                         if (panel) panel.classList.add('hidden');
+                        setText('locationNameDisplay', 'Locatie bepalen...');
                         requestLocation(false);
                     });
                 }

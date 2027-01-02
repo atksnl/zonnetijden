@@ -52,22 +52,39 @@
             appearance: none;
             display: none;
         }
-        /* 1. Zonnetje komt op van achter de horizon */
+        /* 1. Zonnetje komt op van achter de horizon met pijl omhoog die verdwijnt */
         @keyframes sun-rise-horizon {
             0% { transform: translateY(13px); }
             100% { transform: translateY(0); }
         }
+        @keyframes sun-rise-arrow {
+            0% { transform: translateY(5px); opacity: 0; }
+            20% { opacity: 1; }
+            80% { transform: translateY(-2px); opacity: 1; }
+            100% { transform: translateY(-5px); opacity: 0; }
+        }
         .anim-sun-body {
             animation: sun-rise-horizon 2.2s ease-out both;
         }
+        .anim-sun-rise-arrow {
+            animation: sun-rise-arrow 2.2s ease-out both;
+        }
 
-        /* 2. Zon zakt achter de horizon (spiegelbeeld van Zon op) */
+        /* 2. Zon zakt achter de horizon met pijl naar beneden */
         @keyframes sun-set-horizon {
             0% { transform: translateY(0); }
             100% { transform: translateY(13px); }
         }
+        @keyframes sun-set-arrow {
+            0% { transform: translateY(-5px); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
         .anim-sun-set {
             animation: sun-set-horizon 2.2s ease-in both;
+        }
+        .anim-sun-set-arrow {
+            animation: sun-set-arrow 2.2s ease-in both;
         }
 
         /* 3. UV-rand gaat zonder ronddraaien van een fijne stippellijn naar volledig gesloten */
@@ -121,21 +138,34 @@
             animation: temp-mercury 2.8s ease-in-out both;
         }
 
-        /* 7. Regendruppels vallen omlaag */
+        /* 7. Regendruppels vallen omlaag en blijven zichtbaar */
         @keyframes rain-drop {
             0%   { transform: translateY(-2px); opacity: 0; }
             25%  { opacity: 1; }
-            75%  { opacity: 1; }
-            100% { transform: translateY(3px); opacity: 0; }
+            65%  { transform: translateY(2px); opacity: 1; }
+            100% { transform: translateY(0px); opacity: 1; }
         }
         .anim-rain-1 {
-            animation: rain-drop 1.4s ease-in 2 both;
+            animation: rain-drop 1.4s ease-out 2 both;
         }
         .anim-rain-2 {
-            animation: rain-drop 1.4s ease-in 0.35s 2 both;
+            animation: rain-drop 1.4s ease-out 0.35s 2 both;
         }
         .anim-rain-3 {
-            animation: rain-drop 1.4s ease-in 0.7s 2 both;
+            animation: rain-drop 1.4s ease-out 0.7s 2 both;
+        }
+
+        /* 8. Wereldbol op standaard: simpele, duidelijke rotatie */
+        @keyframes globe-simple-tilt {
+            0%   { transform: rotate(0deg); }
+            30%  { transform: rotate(-18deg); }
+            70%  { transform: rotate(18deg); }
+            100% { transform: rotate(0deg); }
+        }
+        .anim-globe-simple {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: globe-simple-tilt 2.4s ease-in-out 1;
         }
     </style>
 </head>
@@ -149,7 +179,7 @@
             <div class="flex items-center gap-2.5">
                 <h1 class="text-3xl font-bold leading-none tracking-tight text-white">Zonnetijden</h1>
                 <svg viewBox="0 0 32 32" class="w-8 h-8 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <g stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round">
+                    <g stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round">
                         <line x1="16" y1="2.5" x2="16" y2="5.5" />
                         <line x1="16" y1="2.5" x2="16" y2="5.5" transform="rotate(30 16 16)" />
                         <line x1="16" y1="2.5" x2="16" y2="5.5" transform="rotate(60 16 16)" />
@@ -163,7 +193,7 @@
                         <line x1="16" y1="2.5" x2="16" y2="5.5" transform="rotate(300 16 16)" />
                         <line x1="16" y1="2.5" x2="16" y2="5.5" transform="rotate(330 16 16)" />
                     </g>
-                    <circle cx="16" cy="16" r="8.2" fill="#fbbf24" />
+                    <circle cx="16" cy="16" r="8.2" fill="#f59e0b" />
                     <circle cx="13" cy="14.5" r="1.2" fill="#020617" />
                     <path d="M17.8 14.5 Q19.2 13 20.6 14.5" stroke="#020617" stroke-width="1.6" stroke-linecap="round" />
                     <path d="M12.8 18.2 Q16 21 19.2 18.2" stroke="#020617" stroke-width="1.6" stroke-linecap="round" />
@@ -205,47 +235,25 @@
 
         <!-- 3. Gecombineerd bovenste blok (1 volle breedte kaart) -->
         <section class="bg-slate-800/90 border border-slate-600/60 rounded-2xl p-3.5 min-w-0 flex flex-col gap-3">
-            <div class="flex items-center justify-between gap-2 min-w-0">
-                <!-- Linkerkolom: Plaatsnaam, tijd en datum met gelijke tussenruimte -->
-                <div class="flex flex-col min-w-0">
-                    <span id="locationNameDisplay" class="text-[11px] font-semibold uppercase tracking-wider text-slate-300 truncate leading-none">LOCATIE BEPALEN...</span>
-                    <div id="currentTimeDisplay" class="text-3xl font-bold tracking-tight text-white tabular-nums leading-none mt-1.5">--:--:--</div>
-                    <button id="dateDisplayBtn" type="button" aria-label="Kies een datum" class="flex items-baseline cursor-pointer min-w-0 mt-1.5 text-left hover:opacity-80 transition-opacity">
-                        <span id="dateDisplayText" class="text-[11px] font-medium text-amber-400 tabular-nums whitespace-nowrap leading-none">-- --</span>
-                    </button>
+            <div class="flex flex-col justify-between min-w-0">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">LOCATIE</span>
+                    <svg class="w-5 h-5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <g class="anim-globe-simple">
+                            <circle cx="12" cy="10" r="5"></circle>
+                            <path d="M6.5 15.5A8 8 0 0 0 17.5 4.5"></path>
+                            <line x1="12" y1="18" x2="12" y2="21"></line>
+                            <line x1="8" y1="21" x2="16" y2="21"></line>
+                        </g>
+                    </svg>
                 </div>
-
-                <!-- Rechterkolom: Locatieknop boven, datumselectorknoppen onder -->
-                <div class="flex flex-col items-stretch gap-2 shrink-0">
-                    <button id="editCoordsBtn" type="button" title="Locatie zoeken" aria-label="Locatie zoeken" class="h-7 px-3 rounded-xl bg-amber-500 active:bg-amber-400 shadow-sm inline-flex items-center justify-center gap-1.5 text-slate-950 text-xs font-semibold transition-colors active:scale-95 shrink-0">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                        </svg>
-                        <span>Locatie</span>
+                <div class="min-w-0">
+                    <button id="editCoordsBtn" type="button" aria-label="Locatie zoeken" class="block w-full text-left cursor-pointer min-w-0 hover:opacity-80 transition-opacity">
+                        <span id="locationNameDisplay" class="block text-2xl font-bold tracking-tight text-white tabular-nums leading-tight truncate">Locatie bepalen...</span>
                     </button>
-
-                    <div class="flex items-center justify-between gap-1.5 shrink-0">
-                        <button id="prevDayBtn" type="button" title="Vorige dag" aria-label="Vorige dag" class="w-7 h-7 rounded-xl bg-amber-500 active:bg-amber-400 shadow-sm flex items-center justify-center text-slate-950 transition-colors active:scale-95 shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
-                            </svg>
-                        </button>
-                        <button id="todayBtn" type="button" title="Vandaag" aria-label="Vandaag" class="invisible pointer-events-none w-7 h-7 rounded-xl bg-amber-500 active:bg-amber-400 shadow-sm flex items-center justify-center text-slate-950 transition-colors active:scale-95 shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                                <line x1="16" y1="2" x2="16" y2="6"></line>
-                                <line x1="8" y1="2" x2="8" y2="6"></line>
-                                <line x1="3" y1="10" x2="21" y2="10"></line>
-                                <circle cx="12" cy="15.5" r="1.5" fill="currentColor" stroke="none"></circle>
-                            </svg>
-                        </button>
-                        <button id="nextDayBtn" type="button" title="Volgende dag" aria-label="Volgende dag" class="w-7 h-7 rounded-xl bg-amber-500 active:bg-amber-400 shadow-sm flex items-center justify-center text-slate-950 transition-colors active:scale-95 shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
-                            </svg>
-                        </button>
-                    </div>
+                    <button id="dateDisplayBtn" type="button" aria-label="Kies een datum" class="block mt-1 min-w-0 text-left cursor-pointer text-[11px] font-medium text-amber-400 tabular-nums whitespace-nowrap hover:opacity-80 transition-opacity">
+                        <span id="dateDisplayText">-- --</span> <span id="currentTimeDisplay">--:--:--</span>
+                    </button>
                 </div>
             </div>
 
@@ -289,12 +297,16 @@
                                 <circle cx="12" cy="14" r="4"></circle>
                                 <path d="M12 4v2.5M4.93 7.93l1.77 1.77M19.07 7.93l-1.77 1.77M3 14h2M19 14h2"></path>
                             </g>
+                            <g class="anim-sun-rise-arrow">
+                                <line x1="12" y1="12.5" x2="12" y2="6.5"></line>
+                                <polyline points="9.2 9.2 12 6.4 14.8 9.2"></polyline>
+                            </g>
                         </g>
                         <line x1="2" y1="17" x2="22" y2="17"></line>
                     </svg>
                 </div>
                 <div>
-                    <div id="sunriseTime" class="text-3xl font-bold tracking-tight text-white tabular-nums leading-tight">--:--</div>
+                    <div id="sunriseTime" class="text-2xl font-bold tracking-tight text-white tabular-nums leading-tight">--:--</div>
                     <div id="sunriseSub" class="text-[11px] font-medium text-amber-400 mt-1 truncate">Het is licht om --:--</div>
                 </div>
             </div>
@@ -314,12 +326,16 @@
                                 <circle cx="12" cy="14" r="4"></circle>
                                 <path d="M12 4v2.5M4.93 7.93l1.77 1.77M19.07 7.93l-1.77 1.77M3 14h2M19 14h2"></path>
                             </g>
+                            <g class="anim-sun-set-arrow">
+                                <line x1="12" y1="6.5" x2="12" y2="12.5"></line>
+                                <polyline points="9.2 9.8 12 12.6 14.8 9.8"></polyline>
+                            </g>
                         </g>
                         <line x1="2" y1="17" x2="22" y2="17"></line>
                     </svg>
                 </div>
                 <div>
-                    <div id="sunsetTime" class="text-3xl font-bold tracking-tight text-white tabular-nums leading-tight">--:--</div>
+                    <div id="sunsetTime" class="text-2xl font-bold tracking-tight text-white tabular-nums leading-tight">--:--</div>
                     <div id="sunsetSub" class="text-[11px] font-medium text-amber-400 mt-1 truncate">Het is donker om --:--</div>
                 </div>
             </div>
@@ -1147,7 +1163,7 @@
                                 applyCoordinatesAndLoad(state.lat, state.lon, false);
                             }
                         },
-                        { enableHighAccuracy: true, timeout: 8000, maximumAge: isManualRefresh ? 0 : 60000 }
+                        { enableHighAccuracy: false, timeout: 8000, maximumAge: isManualRefresh ? 0 : 300000 }
                     );
                 } catch (err) {
                     stopSpinner();
@@ -1346,7 +1362,7 @@
                         if (isSelected) {
                             cls += 'bg-amber-500 text-slate-950 font-bold shadow-sm';
                         } else if (isToday) {
-                            cls += 'border-2 border-amber-500 text-amber-400 font-semibold hover:bg-slate-700';
+                            cls += 'border border-amber-500/70 text-amber-400 hover:bg-slate-700';
                         } else {
                             cls += 'text-slate-200 hover:bg-slate-700 active:bg-amber-500/30';
                         }

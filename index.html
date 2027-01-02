@@ -121,21 +121,21 @@
             animation: temp-mercury 2.8s ease-in-out both;
         }
 
-        /* 7. Regendruppels vallen omlaag */
+        /* 7. Regendruppels vallen omlaag en blijven zichtbaar */
         @keyframes rain-drop {
             0%   { transform: translateY(-2px); opacity: 0; }
             25%  { opacity: 1; }
-            75%  { opacity: 1; }
-            100% { transform: translateY(3px); opacity: 0; }
+            65%  { transform: translateY(2px); opacity: 1; }
+            100% { transform: translateY(0px); opacity: 1; }
         }
         .anim-rain-1 {
-            animation: rain-drop 1.4s ease-in 2 both;
+            animation: rain-drop 1.4s ease-out 2 both;
         }
         .anim-rain-2 {
-            animation: rain-drop 1.4s ease-in 0.35s 2 both;
+            animation: rain-drop 1.4s ease-out 0.35s 2 both;
         }
         .anim-rain-3 {
-            animation: rain-drop 1.4s ease-in 0.7s 2 both;
+            animation: rain-drop 1.4s ease-out 0.7s 2 both;
         }
 
         /* 8. Wereldbol op standaard: simpele, duidelijke rotatie */
